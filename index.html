@@ -58,6 +58,18 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
 .pulse{animation:p 1.2s ease-in-out infinite}
 @keyframes p{50%{transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}.ring .bar{transition:none}}
+.link{background:none;border:0;color:var(--dim);font:600 15px Inter,sans-serif;text-decoration:underline;min-height:44px;padding:0;width:auto;display:inline-block}
+.promise-card{background:#161616;border:1px solid #2a2a2a;border-radius:18px;padding:14px 16px;margin:14px 0 0}
+.promise-card b{color:var(--acc)}
+.field{margin:18px 0 0}
+.field>span{display:block;font-weight:800;margin-bottom:8px}
+select{width:100%;min-height:52px;border-radius:14px;border:0;background:#1b1b1b;color:var(--ink);font:600 16px Inter,sans-serif;padding:0 14px}
+.choices{display:grid;gap:8px}
+.choices label{display:flex;gap:12px;align-items:flex-start;background:#1b1b1b;border-radius:14px;padding:14px 16px;cursor:pointer;border:2px solid transparent}
+.choices label:has(input:checked){border-color:var(--lime)}
+.choices input{accent-color:#d4f57a;width:20px;height:20px;margin:2px 0 0;flex:none}
+.choices small{display:block;color:var(--dim);font-size:14px}
+.badge{display:inline-block;background:#2a1414;color:var(--red);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -68,9 +80,10 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
   <section id="wait">
     <h1 id="headline">Just checking...</h1>
     <p class="sub" id="line">Take a breath before you dive in.</p>
+    <div id="promiseNote" class="hide"><span class="badge" id="promiseBadge">Promise active</span></div>
     <div class="ring" aria-hidden="true">
       <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" id="bar" cx="60" cy="60" r="52"/></svg>
-      <div class="num"><div><span id="secs">5</span><small>seconds</small></div></div>
+      <div class="num"><div><span id="secs">5</span><small id="unit">seconds</small></div></div>
     </div>
     <p class="note" id="note" aria-live="polite">The timer only runs while you watch.</p>
   </section>
@@ -85,7 +98,43 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
     </div>
     <p class="sub"><strong>Try one of these instead:</strong></p>
     <ul class="ideas" id="ideas"></ul>
+    <div class="promise-card" id="doneActive"></div>
+    <div class="btns"><button class="ghost" id="toPromise">Make a promise</button></div>
     <p class="sub" style="margin-top:18px">You can close this tab now.</p>
+  </section>
+
+  <!-- Make a promise -->
+  <section id="promise" class="hide">
+    <h1>Make a promise.</h1>
+    <p class="sub">Decide now, while you're thinking clearly. NOPE will hold you to it.</p>
+    <div class="field"><span>No…</span>
+      <select id="pApp"></select>
+    </div>
+    <div class="field"><span>Until…</span>
+      <div class="choices" id="pUntil">
+        <label><input type="radio" name="until" value="1h" checked><div>1 hour from now</div></label>
+        <label><input type="radio" name="until" value="3h"><div>3 hours from now</div></label>
+        <label><input type="radio" name="until" value="tonight"><div>Bedtime <small>Midnight tonight</small></div></label>
+        <label><input type="radio" name="until" value="morning"><div>Tomorrow morning <small>7:00</small></div></label>
+      </div>
+    </div>
+    <div class="field"><span>How strict?</span>
+      <div class="choices">
+        <label><input type="radio" name="mode" value="commit" checked><div>Commitment <small>You can still break it, but only after a 5 minute wait.</small></div></label>
+        <label><input type="radio" name="mode" value="strict"><div>Strict <small>No way back in from NOPE until the time is up.</small></div></label>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="primary" id="pSave">I promise</button>
+      <button class="ghost" id="pCancel">Not now</button>
+    </div>
+  </section>
+
+  <!-- Promise made -->
+  <section id="made" class="hide">
+    <h1>Deal.</h1>
+    <p class="sub" id="madeText"></p>
+    <p class="sub">You can close this tab now.</p>
   </section>
 
   <div class="spacer"></div>
@@ -98,6 +147,7 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
     <p class="sub" style="text-align:center;margin-top:16px">Where are you going back to?</p>
     <div class="apps" id="apps"></div>
   </div>
+  <div style="text-align:center" id="promiseLinkWrap"><button class="link" id="promiseLink">Make a promise instead</button></div>
 
   <p class="tag">Less scrolling. More living. · <a href="setup.html" style="color:inherit">Setup</a></p>
 </main>
@@ -116,6 +166,8 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
   };
   // Seconds to wait for open #1, #2, #3... today (last value repeats)
   const WAITS = [5, 15, 30, 60, 90, 120];
+  // Wait before you can break a Commitment-mode promise
+  const BREAK_WAIT = 300;
   // Must match the name of the shortcut exactly
   const BACK_SHORTCUT = 'NOPE Back';
 
@@ -133,11 +185,21 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
 
   const pick = a => a[Math.floor(Math.random()*a.length)];
   const $ = id => document.getElementById(id);
+  const show = (id, on) => $(id).classList.toggle('hide', !on);
   const store = {
     get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+    del(k){ try{ localStorage.removeItem(k); }catch(e){} }
   };
   const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+  const hhmm = ms => new Date(ms).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const whenText = ms => {
+    const d = new Date(ms), now = new Date();
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+    if (d.getHours() === 0 && d.getMinutes() === 0 && d - tomorrow === 0) return 'midnight';
+    return (d.toDateString() === now.toDateString() ? '' : 'tomorrow ') + hhmm(ms);
+  };
+  const appName = k => k === 'all' ? 'social media' : (APPS[k] ? APPS[k].n : 'social media');
 
   // Which app? ?app=instagram or #instagram
   const q = new URLSearchParams(location.search);
@@ -146,70 +208,127 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
 
   // Today's tally (resets each day)
   let day = store.get('nope-day', null);
-  if (!day || day.d !== today()) day = {d:today(), opens:0, nopes:0};
+  if (!day || day.d !== today()) day = {d:today(), opens:0, nopes:0, broken:0};
+  day.broken = day.broken || 0;
+
+  // An active promise that covers this app?
+  let promise = store.get('nope-promise', null);
+  if (promise && Date.now() >= promise.until) { store.del('nope-promise'); promise = null; }
+  const covers = p => p && (p.app === 'all' || !appKey || p.app === appKey);
+  const kind = covers(promise) ? promise.mode : 'normal';
 
   // If the page was just reloaded mid-countdown, keep the same countdown
   const pending = store.get('nope-pending', null);
   let left, total;
-  if (pending && pending.d === today() && Date.now() - pending.t < 10*60*1000 && pending.left > 0) {
+  if (pending && pending.d === today() && pending.kind === kind && Date.now() - pending.t < 10*60*1000 && pending.left > 0) {
     left = pending.left; total = pending.total;
   } else {
     day.opens += 1;
-    total = WAITS[Math.min(day.opens-1, WAITS.length-1)];
+    total = kind === 'commit' ? BREAK_WAIT : WAITS[Math.min(day.opens-1, WAITS.length-1)];
     left = total;
   }
   store.set('nope-day', day);
-
-  const lvl = LEVELS[Math.min(day.opens-1, LEVELS.length-1)];
-  document.documentElement.style.setProperty('--acc', 'var('+lvl.c+')');
-  $('headline').textContent = pick(lvl.h);
-  $('line').textContent = pick(lvl.l);
   $('count').textContent = 'Open #'+day.opens+' today';
 
   const bar = $('bar'), C = 2*Math.PI*52;
   bar.style.strokeDasharray = C;
   const draw = () => {
-    $('secs').textContent = left;
+    if (kind === 'commit' && left >= 60) {
+      $('secs').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0');
+      $('unit').textContent = 'minutes';
+    } else {
+      $('secs').textContent = left;
+      $('unit').textContent = 'seconds';
+    }
     bar.style.strokeDashoffset = C * (left/total);
   };
-  draw();
 
-  const savePending = () => store.set('nope-pending', {d:today(), t:Date.now(), left, total});
-  const clearPending = () => { try{ localStorage.removeItem('nope-pending'); }catch(e){} };
-  savePending();
+  const savePending = () => store.set('nope-pending', {d:today(), t:Date.now(), left, total, kind});
+  const clearPending = () => store.del('nope-pending');
 
   const backUrl = key => 'shortcuts://run-shortcut?name=' + encodeURIComponent(BACK_SHORTCUT) +
                          '&input=text&text=' + encodeURIComponent(APPS[key].u);
-
   const goBack = key => {
     store.set('nope-last-app', key);
     clearPending();
+    if (kind === 'commit') { day.broken += 1; store.set('nope-day', day); store.del('nope-promise'); }
     location.href = backUrl(key);
   };
-
   const renderPicker = () => {
     const last = store.get('nope-last-app', '');
     const keys = Object.keys(APPS).sort((a,b) => (b===last) - (a===last));
     $('apps').innerHTML = keys.map(k => '<button data-k="'+k+'">'+APPS[k].n+'</button>').join('');
   };
 
+  let timer = null;
   const finish = () => {
     clearInterval(timer);
-    $('secs').textContent = '0';
+    $('secs').textContent = '0'; $('unit').textContent = 'seconds';
     bar.style.strokeDashoffset = 0;
-    $('note').textContent = 'Okay. Your call now.';
     const g = $('goBtn');
     g.disabled = false;
-    g.textContent = appKey ? 'Back to '+APPS[appKey].n+' (I choose this)' : 'Go back anyway';
+    if (kind === 'commit') {
+      $('note').textContent = 'You waited. Still want to break it?';
+      g.textContent = 'Break my promise';
+    } else {
+      $('note').textContent = 'Okay. Your call now.';
+      g.textContent = appKey ? 'Back to '+APPS[appKey].n+' (I choose this)' : 'Go back anyway';
+    }
   };
 
-  let timer = null;
-  if (left <= 0) finish();
-  else timer = setInterval(() => {
-    if (document.visibilityState !== 'visible') return; // only counts while you watch
-    left -= 1; draw(); savePending();
+  // ----- Set up the wait screen -----
+  if (kind === 'strict') {
+    document.documentElement.style.setProperty('--acc', 'var(--red)');
+    $('headline').textContent = 'NOPE. You promised.';
+    $('line').textContent = 'No ' + appName(promise.app) + ' until ' + whenText(promise.until) + '. You picked Strict, so there is no way in from here.';
+    show('promiseNote', true); $('promiseBadge').textContent = 'Strict promise';
+    const mins = Math.max(1, Math.ceil((promise.until - Date.now())/60000));
+    $('secs').textContent = mins >= 60 ? Math.floor(mins/60) + 'h' : mins;
+    $('unit').textContent = mins >= 60 ? (mins%60) + ' min left' : 'minutes left';
+    bar.style.strokeDashoffset = C * Math.min(1, (promise.until - Date.now()) / (promise.until - promise.made));
+    $('note').textContent = 'Back at ' + whenText(promise.until) + '. Go do something good.';
+    show('goBtn', false); show('promiseLinkWrap', false);
+    $('nopeBtn').textContent = 'Okay, okay';
+  } else {
+    if (kind === 'commit') {
+      document.documentElement.style.setProperty('--acc', 'var(--amber)');
+      $('headline').textContent = 'Hey. You promised.';
+      $('line').textContent = 'No ' + appName(promise.app) + ' until ' + whenText(promise.until) + '. Breaking it takes 5 minutes of waiting.';
+      show('promiseNote', true); $('promiseBadge').textContent = 'Promise active';
+      show('promiseLinkWrap', false);
+      $('nopeBtn').textContent = 'Keep my promise';
+    } else {
+      const lvl = LEVELS[Math.min(day.opens-1, LEVELS.length-1)];
+      document.documentElement.style.setProperty('--acc', 'var('+lvl.c+')');
+      $('headline').textContent = pick(lvl.h);
+      $('line').textContent = pick(lvl.l);
+    }
+    draw(); savePending();
     if (left <= 0) finish();
-  }, 1000);
+    else timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return; // only counts while you watch
+      left -= 1; draw(); savePending();
+      if (left <= 0) finish();
+    }, 1000);
+  }
+
+  // ----- Screens -----
+  const only = id => {
+    ['wait','done','promise','made'].forEach(s => show(s, s === id));
+    const onWait = id === 'wait';
+    show('waitBtns', onWait); show('picker', false);
+    show('promiseLinkWrap', onWait && kind === 'normal');
+    document.documentElement.style.setProperty('--acc', onWait ? getComputedStyle(document.documentElement).getPropertyValue('--acc') : 'var(--lime)');
+    window.scrollTo(0, 0);
+  };
+
+  const openPromise = () => {
+    clearInterval(timer); clearPending();
+    const opts = [['all','All social media']].concat(Object.keys(APPS).map(k => [k, APPS[k].n]));
+    $('pApp').innerHTML = opts.map(o => '<option value="'+o[0]+'">'+o[1]+'</option>').join('');
+    $('pApp').value = appKey || 'all';
+    only('promise');
+  };
 
   $('nopeBtn').addEventListener('click', () => {
     clearInterval(timer); clearPending();
@@ -218,22 +337,50 @@ ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
     $('sOpens').textContent = day.opens;
     const ideas = IDEAS.slice().sort(() => Math.random()-.5).slice(0,3);
     $('ideas').innerHTML = ideas.map(i => '<li>'+i+'</li>').join('');
-    document.documentElement.style.setProperty('--acc','var(--lime)');
-    $('wait').classList.add('hide'); $('waitBtns').classList.add('hide'); $('picker').classList.add('hide');
-    $('done').classList.remove('hide');
+    const p = store.get('nope-promise', null);
+    if (p && Date.now() < p.until) {
+      $('doneActive').textContent = 'Promise kept so far: no ' + appName(p.app) + ' until ' + whenText(p.until) + '.';
+      show('doneActive', true); show('toPromise', false);
+    } else {
+      show('doneActive', false); show('toPromise', true);
+    }
+    only('done');
     $('count').textContent = 'NOPE #'+day.nopes+' today';
   });
 
   $('goBtn').addEventListener('click', () => {
     if (appKey) return goBack(appKey);
     renderPicker();
-    $('picker').classList.remove('hide');
-    $('goBtn').classList.add('hide');
+    show('picker', true); show('goBtn', false);
   });
-
   $('apps').addEventListener('click', e => {
     const b = e.target.closest('button[data-k]');
     if (b) goBack(b.dataset.k);
+  });
+
+  $('promiseLink').addEventListener('click', openPromise);
+  $('toPromise').addEventListener('click', openPromise);
+  $('pCancel').addEventListener('click', () => $('nopeBtn').click());
+
+  $('pSave').addEventListener('click', () => {
+    const u = document.querySelector('input[name=until]:checked').value;
+    const mode = document.querySelector('input[name=mode]:checked').value;
+    const now = new Date();
+    let until;
+    if (u === '1h') until = now.getTime() + 3600e3;
+    else if (u === '3h') until = now.getTime() + 3*3600e3;
+    else if (u === 'tonight') until = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0).getTime();
+    else {
+      const m = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 0);
+      if (m <= now) m.setDate(m.getDate()+1);
+      until = m.getTime();
+    }
+    const p = {app:$('pApp').value, until, mode, made:Date.now()};
+    store.set('nope-promise', p);
+    $('madeText').textContent = 'No ' + appName(p.app) + ' until ' + whenText(until) + '. ' +
+      (mode === 'strict' ? 'Strict mode: NOPE won’t let you back in before then.' : 'If you change your mind, it’ll cost you a 5 minute wait.');
+    only('made');
+    $('count').textContent = 'Promise made';
   });
 }
 </script>
