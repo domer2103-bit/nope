@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>NOPE. Be honest with us</title>
+<meta name="description" content="Two minutes of feedback on NOPE., the app that interrupts mindless scrolling.">
+<meta property="og:title" content="NOPE. Be honest. It’s for science.">
+<meta property="og:description" content="Two minutes of feedback on the app that interrupts mindless scrolling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="forms.css">
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="./">NOPE<b>.</b></a><a href="join.html">Join the list</a></div>
+
+  <section id="intro">
+    <h1>Be <em>brutally</em> honest.</h1>
+    <p class="sub">We’re deciding whether NOPE. is worth building. Your answers decide it. Takes about 2 minutes, and there are no wrong answers. Except lying about your screen time.</p>
+    <p class="testmode hide" data-testmode>Test mode: this form isn’t connected yet, so nothing gets saved.</p>
+
+    <form id="fb" novalidate>
+      <fieldset class="q" id="q-use">
+        <legend><span class="num">1</span>Would you use NOPE.?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="would_use" value="Yes, definitely">Yes, definitely</label>
+          <label class="opt"><input type="radio" name="would_use" value="Probably">Probably</label>
+          <label class="opt"><input type="radio" name="would_use" value="Not sure">Not sure</label>
+          <label class="opt"><input type="radio" name="would_use" value="No">No, not for me</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-time">
+        <legend><span class="num">2</span>How long do you scroll social media a day?</legend>
+        <span class="hint">Your phone’s Screen Time or Digital Wellbeing knows. Just saying.</span>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="daily_scroll" value="Under 1 hour">Under 1 hour</label>
+          <label class="opt"><input type="radio" name="daily_scroll" value="1 to 2 hours">1 to 2 hours</label>
+          <label class="opt"><input type="radio" name="daily_scroll" value="2 to 4 hours">2 to 4 hours</label>
+          <label class="opt"><input type="radio" name="daily_scroll" value="4+ hours">4+ hours</label>
+        </div>
+        <div class="opts" style="margin-top:8px">
+          <label class="opt"><input type="radio" name="daily_scroll" value="No idea">No idea, and scared to check</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-apps">
+        <legend><span class="num">3</span>Which apps eat most of your time?</legend>
+        <span class="hint">Tick all that apply.</span>
+        <div class="opts two">
+          <label class="opt"><input type="checkbox" name="apps" value="TikTok">TikTok</label>
+          <label class="opt"><input type="checkbox" name="apps" value="Instagram">Instagram</label>
+          <label class="opt"><input type="checkbox" name="apps" value="YouTube">YouTube</label>
+          <label class="opt"><input type="checkbox" name="apps" value="Snapchat">Snapchat</label>
+          <label class="opt"><input type="checkbox" name="apps" value="Facebook">Facebook</label>
+          <label class="opt"><input type="checkbox" name="apps" value="X">X / Twitter</label>
+          <label class="opt"><input type="checkbox" name="apps" value="Reddit">Reddit</label>
+          <label class="opt"><input type="checkbox" name="apps" value="Games">Games</label>
+        </div>
+        <input type="text" name="apps_other" maxlength="80" placeholder="Something else? Type it here">
+      </fieldset>
+
+      <fieldset class="q" id="q-style">
+        <legend><span class="num">4</span>Which interruption would actually stop you?</legend>
+        <span class="hint">Pick the one that would work best on you.</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="interruption" value="Short wait"><div>A short wait before it opens<small>5 seconds of “do you really want this?”</small></div></label>
+          <label class="opt"><input type="radio" name="interruption" value="Ask why"><div>Ask me why I’m opening it<small>Bored? Avoiding something? Be honest.</small></div></label>
+          <label class="opt"><input type="radio" name="interruption" value="Show time used"><div>Show me how much time I’ve already lost<small>A reality check, right there on screen.</small></div></label>
+          <label class="opt"><input type="radio" name="interruption" value="Daily allowance then lock"><div>A daily allowance, then lock it<small>Strict. No “just one more”.</small></div></label>
+          <label class="opt"><input type="radio" name="interruption" value="Commitment"><div>A promise I set in advance<small>“No TikTok until tomorrow morning.”</small></div></label>
+          <label class="opt"><input type="radio" name="interruption" value="Nothing would work"><div>Honestly? Nothing would stop me</div></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-tone">
+        <legend><span class="num">5</span>How should NOPE. talk to you?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="tone" value="Funny">Funny. Make me laugh, then put it down.</label>
+          <label class="opt"><input type="radio" name="tone" value="Tough love">Tough love. Don’t be nice about it.</label>
+          <label class="opt"><input type="radio" name="tone" value="Gentle">Gentle. I’m trying, OK?</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-pay">
+        <legend><span class="num">6</span>Would you pay for NOPE. Plus?</legend>
+        <span class="hint">Plus adds unlimited apps, Strict and Commitment locks, and your full history. There’s also a free version.</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="would_pay" value="Yes, £2.99 a month">Yes, £2.99 a month</label>
+          <label class="opt"><input type="radio" name="would_pay" value="Yes, £19.99 a year">Yes, £19.99 a year</label>
+          <label class="opt"><input type="radio" name="would_pay" value="Maybe, if cheaper">Maybe, if it were cheaper</label>
+          <label class="opt"><input type="radio" name="would_pay" value="Free version only">I’d stick to the free version</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-age">
+        <legend><span class="num">7</span>How old are you?</legend>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="age" value="Under 18">Under 18</label>
+          <label class="opt"><input type="radio" name="age" value="18 to 24">18 to 24</label>
+          <label class="opt"><input type="radio" name="age" value="25 to 34">25 to 34</label>
+          <label class="opt"><input type="radio" name="age" value="35+">35+</label>
+        </div>
+      </fieldset>
+
+      <div class="q">
+        <label class="lab" for="comments"><span class="num">8</span>Anything else? <span class="muted small">(optional)</span></label>
+        <span class="hint">What would make NOPE. a must-have? What would make you delete it on day two?</span>
+        <textarea id="comments" name="comments" maxlength="2000" placeholder="Go on, we can take it."></textarea>
+      </div>
+
+      <div class="q">
+        <label class="lab" for="email">Want updates? Leave your email <span class="muted small">(optional)</span></label>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      </div>
+      <label class="consent hide" id="q-consent">
+        <input type="checkbox" name="consent" id="consent">
+        <span>I’m happy for NOPE. to email me about the app and beta testing. I can unsubscribe any time. <a href="privacy.html" target="_blank">How we use your details</a></span>
+      </label>
+
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <p class="err" role="alert"></p>
+      <button class="btn primary" type="submit">Send my answers</button>
+      <p class="sub small" style="text-align:center;margin-top:12px">Your answers are anonymous unless you leave your email.</p>
+    </form>
+  </section>
+
+  <section id="thanks" class="done hide" tabindex="-1">
+    <div class="big">🫡</div>
+    <h1>Legend. <em>Thank you.</em></h1>
+    <p class="sub">That genuinely helps. Now close this tab before your thumb wanders off to TikTok.</p>
+    <a class="btn primary" href="join.html" id="joinLink">Join the waitlist</a>
+    <a class="btn ghost" href="demo/" style="margin-top:10px">Try the prototype</a>
+  </section>
+
+  <p class="foot"><a href="privacy.html">Privacy</a> · NOPE. Less scrolling. More living.</p>
+</main>
+
+<script src="form-config.js"></script>
+<script src="forms.js"></script>
+<script>
+(function () {
+  var email = document.getElementById('email'), consentBox = document.getElementById('q-consent');
+  email.addEventListener('input', function () { consentBox.classList.toggle('hide', !email.value.trim()); });
+
+  var required = [['q-use', 'would_use', 'Question 1: would you use it?'], ['q-time', 'daily_scroll', 'Question 2: how long do you scroll?'],
+    ['q-apps', 'apps', 'Question 3: tick at least one app (or type one).'], ['q-style', 'interruption', 'Question 4: which interruption?'],
+    ['q-tone', 'tone', 'Question 5: how should NOPE. talk to you?'], ['q-pay', 'would_pay', 'Question 6: would you pay?'], ['q-age', 'age', 'Question 7: your age range.']];
+
+  NopeForm('fb', {
+    name: 'feedback',
+    validate: function (f) {
+      for (var i = 0; i < required.length; i++) {
+        var r = required[i];
+        var answered = f.querySelector('[name=' + r[1] + ']:checked') || (r[1] === 'apps' && f.apps_other.value.trim());
+        if (!answered) return { q: document.getElementById(r[0]), msg: 'Missed one. ' + r[2] };
+      }
+      var e = email.value.trim();
+      if (e && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return { q: email.closest('.q'), msg: 'That email doesn’t look right. Fix it or leave it blank.' };
+      if (e && !f.consent.checked) return { q: consentBox, msg: 'Tick the box so we’re allowed to email you, or clear the email.' };
+    },
+    done: function (d) {
+      document.getElementById('intro').classList.add('hide');
+      if (d && d.email) document.getElementById('joinLink').classList.add('hide');
+      var t = document.getElementById('thanks');
+      t.classList.remove('hide'); window.scrollTo(0, 0); t.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>
