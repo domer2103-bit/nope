@@ -284,7 +284,7 @@ select{width:100%;min-height:52px;border-radius:14px;border:0;background:#1b1b1b
     show('promiseNote', true); $('promiseBadge').textContent = 'Strict promise';
     const mins = Math.max(1, Math.ceil((promise.until - Date.now())/60000));
     $('secs').textContent = mins >= 60 ? Math.floor(mins/60) + 'h' : mins;
-    $('unit').textContent = mins >= 60 ? (mins%60) + ' min left' : 'minutes left';
+    $('unit').textContent = mins >= 60 ? (mins%60 ? (mins%60) + ' min left' : 'hours left') : 'minutes left';
     bar.style.strokeDashoffset = C * Math.min(1, (promise.until - Date.now()) / (promise.until - promise.made));
     $('note').textContent = 'Back at ' + whenText(promise.until) + '. Go do something good.';
     show('goBtn', false); show('promiseLinkWrap', false);
