@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NOPE.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tough-love friend. Short, loud, funny, a little emotional.
+IDEA: a bouncer at the door of your feed.
+PICTURE: a giant countdown ring that fills the screen.
+COLOUR and TYPE: black, off-white, electric lime; amber and red as the day goes on. Archivo Black + Inter.
+LAYOUT: one column, everything thumb-reachable, buttons at the bottom.
+*/
+:root{--bg:#0b0b0b;--ink:#f4f1ea;--dim:#8d8a83;--lime:#d4f57a;--amber:#ffb23e;--red:#ff4b4b;--acc:var(--lime)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;
+  padding:max(env(safe-area-inset-top),18px) 22px max(env(safe-area-inset-bottom),18px)}
+main{max-width:520px;margin:0 auto;min-height:calc(100dvh - 40px);display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;color:var(--dim)}
+.logo{font-family:"Archivo Black",Impact,sans-serif;color:var(--ink);font-size:22px;letter-spacing:-.5px}
+.logo b{color:var(--acc)}
+h1{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(42px,13vw,68px);line-height:.98;letter-spacing:-1.5px;margin:22px 0 10px;text-wrap:balance}
+.sub{color:var(--dim);margin:0 0 6px;font-size:17px}
+.sub strong{color:var(--ink)}
+.ring{position:relative;width:min(70vw,270px);aspect-ratio:1;margin:22px auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring .track{stroke:#222}
+.ring .bar{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s}
+.num{position:absolute;inset:0;display:grid;place-items:center;font-family:"Archivo Black",Impact,sans-serif;font-size:clamp(64px,22vw,96px);color:var(--acc)}
+.num small{display:block;font:600 14px Inter,sans-serif;color:var(--dim);text-align:center;margin-top:-6px}
+.note{text-align:center;color:var(--dim);font-size:14px;min-height:22px}
+.spacer{flex:1}
+.btns{display:grid;gap:12px;margin-top:18px}
+button,.btn{appearance:none;border:0;border-radius:18px;min-height:58px;padding:16px 20px;font:800 18px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%}
+.primary{background:var(--lime);color:#0b0b0b}
+.ghost{background:#1b1b1b;color:var(--ink)}
+.ghost[disabled]{color:#555}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.apps button{min-height:52px;font-size:16px;background:#1b1b1b;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
+.stat{background:#161616;border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-family:"Archivo Black",Impact,sans-serif;font-size:34px;font-weight:400;color:var(--acc);line-height:1.1}
+.stat span{font-size:14px;color:var(--dim)}
+ul.ideas{padding:0;margin:8px 0 0;list-style:none;display:grid;gap:8px}
+ul.ideas li{background:#161616;border-radius:14px;padding:12px 16px}
+.tag{text-align:center;color:var(--dim);font-size:13px;margin-top:18px}
+.hide{display:none!important}
+.pulse{animation:p 1.2s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}.ring .bar{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="logo">NOPE<b>.</b></span><span id="count">Open #1 today</span></div>
+
+  <!-- Wait screen -->
+  <section id="wait">
+    <h1 id="headline">Just checking...</h1>
+    <p class="sub" id="line">Take a breath before you dive in.</p>
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="bar" id="bar" cx="60" cy="60" r="52"/></svg>
+      <div class="num"><div><span id="secs">5</span><small>seconds</small></div></div>
+    </div>
+    <p class="note" id="note" aria-live="polite">The timer only runs while you watch.</p>
+  </section>
+
+  <!-- Done screen -->
+  <section id="done" class="hide">
+    <h1>Good call.</h1>
+    <p class="sub">That's one less scroll. Your future self says thanks.</p>
+    <div class="stats">
+      <div class="stat"><b id="sNopes">1</b><span>times you said NOPE today</span></div>
+      <div class="stat"><b id="sOpens">1</b><span>app opens today</span></div>
+    </div>
+    <p class="sub"><strong>Try one of these instead:</strong></p>
+    <ul class="ideas" id="ideas"></ul>
+    <p class="sub" style="margin-top:18px">You can close this tab now.</p>
+  </section>
+
+  <div class="spacer"></div>
+
+  <div class="btns" id="waitBtns">
+    <button class="primary" id="nopeBtn">Nope, I'm done</button>
+    <button class="ghost" id="goBtn" disabled>Wait for it...</button>
+  </div>
+  <div id="picker" class="hide">
+    <p class="sub" style="text-align:center;margin-top:16px">Where are you going back to?</p>
+    <div class="apps" id="apps"></div>
+  </div>
+
+  <p class="tag">Less scrolling. More living. · <a href="setup.html" style="color:inherit">Setup</a></p>
+</main>
+
+<script>
+{
+  const APPS = {
+    instagram:{n:'Instagram',u:'instagram://'},
+    tiktok:{n:'TikTok',u:'tiktok://'},
+    youtube:{n:'YouTube',u:'youtube://'},
+    x:{n:'X',u:'twitter://'},
+    facebook:{n:'Facebook',u:'fb://'},
+    snapchat:{n:'Snapchat',u:'snapchat://'},
+    reddit:{n:'Reddit',u:'reddit://'},
+    threads:{n:'Threads',u:'barcelona://'}
+  };
+  // Seconds to wait for open #1, #2, #3... today (last value repeats)
+  const WAITS = [5, 15, 30, 60, 90, 120];
+  // Must match the name of the shortcut exactly
+  const BACK_SHORTCUT = 'NOPE Back';
+
+  const LEVELS = [
+    {c:'--lime', h:['Just checking...','Hey. Hi. Quick one.','Hold up a sec.'],
+       l:['Take a breath before you dive in.','Did you open this on purpose, or did your thumb?','Five seconds. You can do five seconds.']},
+    {c:'--lime', h:['Are we still scrolling?','Back again?','Round two, huh?'],
+       l:['The feed will still be there in 15 seconds. Promise.','Nothing new happened. We checked.','What were you actually looking for?']},
+    {c:'--amber', h:['Your thumb deserves a holiday.','This again?','Okay, now we wait.'],
+       l:['30 seconds. Look up. Anything nice in the room?','Nobody on there misses you as much as the people off there.','Is this how you want to spend tonight?']},
+    {c:'--red', h:['NOPE. Enough.','Seriously?','We need to talk.'],
+       l:['A full minute. Long enough to remember what you were going to do instead.','You deserve better than an endless feed.','Put the phone down. Go be brilliant somewhere.']}
+  ];
+  const IDEAS = ['Drink a glass of water','Stand up and stretch for one minute','Text someone you actually like','Step outside for some air','Read two pages of a book','Write down one thing you want to do today','Tidy one small thing','Do ten slow breaths'];
+
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+  const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+
+  // Which app? ?app=instagram or #instagram
+  const q = new URLSearchParams(location.search);
+  let appKey = (q.get('app') || location.hash.slice(1) || '').toLowerCase().trim();
+  if (!APPS[appKey]) appKey = '';
+
+  // Today's tally (resets each day)
+  let day = store.get('nope-day', null);
+  if (!day || day.d !== today()) day = {d:today(), opens:0, nopes:0};
+
+  // If the page was just reloaded mid-countdown, keep the same countdown
+  const pending = store.get('nope-pending', null);
+  let left, total;
+  if (pending && pending.d === today() && Date.now() - pending.t < 10*60*1000 && pending.left > 0) {
+    left = pending.left; total = pending.total;
+  } else {
+    day.opens += 1;
+    total = WAITS[Math.min(day.opens-1, WAITS.length-1)];
+    left = total;
+  }
+  store.set('nope-day', day);
+
+  const lvl = LEVELS[Math.min(day.opens-1, LEVELS.length-1)];
+  document.documentElement.style.setProperty('--acc', 'var('+lvl.c+')');
+  $('headline').textContent = pick(lvl.h);
+  $('line').textContent = pick(lvl.l);
+  $('count').textContent = 'Open #'+day.opens+' today';
+
+  const bar = $('bar'), C = 2*Math.PI*52;
+  bar.style.strokeDasharray = C;
+  const draw = () => {
+    $('secs').textContent = left;
+    bar.style.strokeDashoffset = C * (left/total);
+  };
+  draw();
+
+  const savePending = () => store.set('nope-pending', {d:today(), t:Date.now(), left, total});
+  const clearPending = () => { try{ localStorage.removeItem('nope-pending'); }catch(e){} };
+  savePending();
+
+  const backUrl = key => 'shortcuts://run-shortcut?name=' + encodeURIComponent(BACK_SHORTCUT) +
+                         '&input=text&text=' + encodeURIComponent(APPS[key].u);
+
+  const goBack = key => {
+    store.set('nope-last-app', key);
+    clearPending();
+    location.href = backUrl(key);
+  };
+
+  const renderPicker = () => {
+    const last = store.get('nope-last-app', '');
+    const keys = Object.keys(APPS).sort((a,b) => (b===last) - (a===last));
+    $('apps').innerHTML = keys.map(k => '<button data-k="'+k+'">'+APPS[k].n+'</button>').join('');
+  };
+
+  const finish = () => {
+    clearInterval(timer);
+    $('secs').textContent = '0';
+    bar.style.strokeDashoffset = 0;
+    $('note').textContent = 'Okay. Your call now.';
+    const g = $('goBtn');
+    g.disabled = false;
+    g.textContent = appKey ? 'Back to '+APPS[appKey].n+' (I choose this)' : 'Go back anyway';
+  };
+
+  let timer = null;
+  if (left <= 0) finish();
+  else timer = setInterval(() => {
+    if (document.visibilityState !== 'visible') return; // only counts while you watch
+    left -= 1; draw(); savePending();
+    if (left <= 0) finish();
+  }, 1000);
+
+  $('nopeBtn').addEventListener('click', () => {
+    clearInterval(timer); clearPending();
+    day.nopes += 1; store.set('nope-day', day);
+    $('sNopes').textContent = day.nopes;
+    $('sOpens').textContent = day.opens;
+    const ideas = IDEAS.slice().sort(() => Math.random()-.5).slice(0,3);
+    $('ideas').innerHTML = ideas.map(i => '<li>'+i+'</li>').join('');
+    document.documentElement.style.setProperty('--acc','var(--lime)');
+    $('wait').classList.add('hide'); $('waitBtns').classList.add('hide'); $('picker').classList.add('hide');
+    $('done').classList.remove('hide');
+    $('count').textContent = 'NOPE #'+day.nopes+' today';
+  });
+
+  $('goBtn').addEventListener('click', () => {
+    if (appKey) return goBack(appKey);
+    renderPicker();
+    $('picker').classList.remove('hide');
+    $('goBtn').classList.add('hide');
+  });
+
+  $('apps').addEventListener('click', e => {
+    const b = e.target.closest('button[data-k]');
+    if (b) goBack(b.dataset.k);
+  });
+}
+</script>
+</body>
+</html>

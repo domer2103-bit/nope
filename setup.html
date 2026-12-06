@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<title>Set up NOPE.</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--ink:#f4f1ea;--dim:#9a968e;--lime:#d4f57a;--amber:#ffb23e;--card:#161616}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,sans-serif;padding:24px 20px 60px}
+main{max-width:640px;margin:0 auto}
+.logo{font-family:"Archivo Black",Impact,sans-serif;font-size:22px}.logo b{color:var(--lime)}
+h1{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(36px,10vw,52px);line-height:1.02;margin:18px 0 10px}
+h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:26px;line-height:1.1;margin:40px 0 6px}
+h2 span{color:var(--lime)}
+p{margin:0 0 12px}.dim{color:var(--dim)}
+ol{padding:0;margin:14px 0;list-style:none;counter-reset:s;display:grid;gap:10px}
+ol li{counter-increment:s;background:var(--card);border-radius:16px;padding:14px 16px 14px 56px;position:relative}
+ol li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--lime);color:#0b0b0b;font-weight:800;display:grid;place-items:center;font-size:15px}
+b.k{background:#262626;border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap}
+.off{color:var(--amber);font-weight:800}.on{color:var(--lime);font-weight:800}
+.copy{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.copy code{background:#000;border:1px solid #333;border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere;flex:1 1 200px}
+.copy button{border:0;border-radius:10px;background:var(--lime);color:#0b0b0b;font:800 15px Inter,sans-serif;min-height:40px;padding:0 14px}
+.box{border:1px solid #333;border-radius:16px;padding:14px 16px;margin:14px 0}
+.indent{margin-left:18px;border-left:3px solid #333;padding-left:12px}
+a{color:var(--lime)}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">NOPE<b>.</b></div>
+<h1>Set up NOPE on your iPhone</h1>
+<p class="dim">About 10 minutes, once. You'll make one shortcut and one automation in Apple's free <strong>Shortcuts</strong> app (it's already on your phone). Open this page on your iPhone so you can copy and paste.</p>
+
+<div class="box">
+<p><strong>How it works:</strong> you open Instagram (or TikTok…) → your iPhone jumps to the NOPE page → you wait a few seconds → you either say <em>Nope, I'm done</em> or tap your way back in.</p>
+<p class="dim" style="margin:0">Each time you open an app that day, the wait gets longer: 5, 15, 30, 60, 90, then 120 seconds. It resets at midnight.</p>
+</div>
+
+<h2><span>Part 1.</span> The “NOPE Back” shortcut</h2>
+<p class="dim">This is the side door. The NOPE page uses it to send you back into the app without NOPE popping up again straight away.</p>
+<ol>
+<li>Open <strong>Shortcuts</strong>. Tap <b class="k">Shortcuts</b> at the bottom, then <b class="k">+</b> at the top right.</li>
+<li>Tap the name at the top (“New Shortcut”) → <b class="k">Rename</b> → type exactly:
+  <div class="copy"><code id="c1">NOPE Back</code><button data-c="c1">Copy</button></div>
+  <p class="dim" style="margin:8px 0 0">Capital NOPE, a space, capital B. It has to match.</p></li>
+<li>Tap <b class="k">Search Actions</b>, search <strong>Text</strong>, tap it. In the text box type:
+  <div class="copy"><code id="c2">pass</code><button data-c="c2">Copy</button></div></li>
+<li>Search and add <strong>Save File</strong>. Tap the little arrow <b class="k">&gt;</b> on it to show more options, then set:
+  <p style="margin:8px 0 0">Ask Where to Save: <span class="off">OFF</span><br>Folder: <strong>Shortcuts</strong><br>Subpath: <code>nope-pass.txt</code><br>Overwrite If File Exists: <span class="on">ON</span></p>
+  <div class="copy"><code id="c3">nope-pass.txt</code><button data-c="c3">Copy</button></div></li>
+<li>Search and add <strong>Open URLs</strong>. Tap the blue <b class="k">URL</b> word in it and choose <strong>Shortcut Input</strong>.</li>
+<li>Tap <b class="k">Done</b>. That's Part 1.</li>
+</ol>
+
+<h2><span>Part 2.</span> The automation</h2>
+<p class="dim">This is the bouncer. It runs every time you open the apps you pick.</p>
+<ol>
+<li>In Shortcuts, tap <b class="k">Automation</b> at the bottom, then <b class="k">+</b> (or <b class="k">New Automation</b>).</li>
+<li>Scroll down and tap <b class="k">App</b>.</li>
+<li>Tap <b class="k">Choose</b> and tick every app you want NOPE to guard (Instagram, TikTok, YouTube…). Tap <b class="k">Done</b>.</li>
+<li>Leave <strong>Is Opened</strong> ticked and <strong>Is Closed</strong> unticked. Pick <strong>Run Immediately</strong>. Turn <strong>Notify When Run</strong> <span class="off">OFF</span>. Tap <b class="k">Next</b>.</li>
+<li>Tap <b class="k">New Blank Automation</b>.</li>
+<li>Search and add <strong>Get File from Folder</strong>. Set the folder to <strong>Shortcuts</strong> and the path to <code>nope-pass.txt</code>. Tap <b class="k">&gt;</b> and turn <strong>Error If Not Found</strong> <span class="off">OFF</span>.
+  <div class="copy"><code id="c4">nope-pass.txt</code><button data-c="c4">Copy</button></div></li>
+<li>Search and add <strong>If</strong>. Tap <b class="k">Condition</b> and choose <strong>has any value</strong>. It should read <em>If File has any value</em>. You'll see three parts appear: <strong>If</strong>, <strong>Otherwise</strong>, <strong>End If</strong>.</li>
+<li>Under <strong>If</strong> (above Otherwise), add <strong>Delete Files</strong>. It should say <em>Delete File</em>. Tap <b class="k">&gt;</b> and turn <strong>Confirm Before Deleting</strong> <span class="off">OFF</span>.
+  <p class="dim" style="margin:8px 0 0">Tip: drag the action so it sits between “If” and “Otherwise”.</p></li>
+<li>Under <strong>Otherwise</strong> (above End If), add <strong>Open URLs</strong> and paste this address:
+  <div class="copy"><code id="c5">https://domer2103-bit.github.io/nope/</code><button data-c="c5">Copy</button></div></li>
+<li>Check it looks like this, then tap <b class="k">Done</b>:
+  <div class="box" style="font-size:15px;margin-bottom:0">
+  Get file from <strong>Shortcuts</strong> at path <strong>nope-pass.txt</strong><br>
+  <strong>If</strong> File has any value
+  <div class="indent">Delete File</div>
+  <strong>Otherwise</strong>
+  <div class="indent">Open https://domer2103-bit.github.io/nope/</div>
+  <strong>End If</strong></div></li>
+</ol>
+
+<h2><span>Part 3.</span> Try it</h2>
+<ol>
+<li>Open Instagram. Safari should jump in with a NOPE screen and a 5 second countdown.</li>
+<li>Wait for it, tap <b class="k">Go back anyway</b>, then tap <b class="k">Instagram</b>.</li>
+<li>Your iPhone asks to open Shortcuts. Tap <b class="k">Open</b>. The first time, it may also ask to allow access to a file: tap <b class="k">Allow</b> (or <b class="k">Always Allow</b>).</li>
+<li>Instagram opens and NOPE stays quiet. Close Instagram and open it again: now you get a 15 second wait. It works.</li>
+</ol>
+
+<h2><span>Good</span> to know</h2>
+<div class="box">
+<p><strong>Tabs piling up in Safari?</strong> Settings → Apps → Safari → Close Tabs → <strong>After One Day</strong>.</p>
+<p><strong>Want the app's name on the screen?</strong> Make one automation per app instead, and add the app to the end of the address, like <code>https://domer2103-bit.github.io/nope/?app=instagram</code>. Then the “go back” button takes you straight there. Works with: instagram, tiktok, youtube, x, facebook, snapchat, reddit, threads.</p>
+<p><strong>Limits of the free version:</strong> NOPE only steps in when you <em>open</em> an app. It can't kick you out after 20 minutes of scrolling, and you can always turn the automation off. That's the honest trade-off for not paying Apple yet.</p>
+<p style="margin:0"><strong>Pause NOPE:</strong> Shortcuts → Automation → tap it → turn off. Turn it back on the same way.</p>
+</div>
+<p class="dim" style="text-align:center;margin-top:30px">Less scrolling. More living.</p>
+</main>
+<script>
+{
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-c]');
+    if (!b) return;
+    const t = document.getElementById(b.dataset.c).textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+    catch (err) { b.textContent = 'Press and hold to copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
