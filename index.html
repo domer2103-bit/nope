@@ -246,8 +246,9 @@ select{width:100%;min-height:52px;border-radius:14px;border:0;background:#1b1b1b
   const savePending = () => store.set('nope-pending', {d:today(), t:Date.now(), left, total, kind});
   const clearPending = () => store.del('nope-pending');
 
-  const backUrl = key => 'shortcuts://run-shortcut?name=' + encodeURIComponent(BACK_SHORTCUT) +
-                         '&input=text&text=' + encodeURIComponent(APPS[key].u);
+  // Runs the NOPE Back shortcut (which leaves a one-time pass), then Shortcuts jumps to the app
+  const backUrl = key => 'shortcuts://x-callback-url/run-shortcut?name=' + encodeURIComponent(BACK_SHORTCUT) +
+                         '&x-success=' + encodeURIComponent(APPS[key].u);
   const goBack = key => {
     store.set('nope-last-app', key);
     clearPending();
