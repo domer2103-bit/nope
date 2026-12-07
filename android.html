@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0b">
+<title>NOPE. for Android</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--ink:#f4f1ea;--dim:#9a968e;--lime:#d4f57a;--amber:#ffb23e;--card:#161616}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,sans-serif;padding:24px 20px 60px}
+main{max-width:640px;margin:0 auto}
+.logo{font-family:"Archivo Black",Impact,sans-serif;font-size:22px}.logo b{color:var(--lime)}
+h1{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:clamp(36px,10vw,52px);line-height:1.02;margin:18px 0 10px}
+h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;font-size:26px;line-height:1.1;margin:40px 0 6px}
+h2 span{color:var(--lime)}
+p{margin:0 0 12px}.dim{color:var(--dim)}
+ol{padding:0;margin:14px 0;list-style:none;counter-reset:s;display:grid;gap:10px}
+ol li{counter-increment:s;background:var(--card);border-radius:16px;padding:14px 16px 14px 56px;position:relative}
+ol li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--lime);color:#0b0b0b;font-weight:800;display:grid;place-items:center;font-size:15px}
+b.k{background:#262626;border-radius:6px;padding:1px 7px;font-weight:600;white-space:nowrap}
+.off{color:var(--amber);font-weight:800}.on{color:var(--lime);font-weight:800}
+.copy{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.copy code{background:#000;border:1px solid #333;border-radius:10px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere;flex:1 1 200px}
+.copy button{border:0;border-radius:10px;background:var(--lime);color:#0b0b0b;font:800 15px Inter,sans-serif;min-height:40px;padding:0 14px}
+.box{border:1px solid #333;border-radius:16px;padding:14px 16px;margin:14px 0}
+.indent{margin-left:18px;border-left:3px solid #333;padding-left:12px}
+a{color:var(--lime)}
+
+.dl{display:block;text-align:center;background:var(--lime);color:#0b0b0b;font:800 19px Inter,sans-serif;border-radius:16px;padding:18px;text-decoration:none;margin:18px 0}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">NOPE<b>.</b></div>
+<h1>NOPE for Android</h1>
+<p class="dim">The test version. Free, about 5 minutes to set up. Open this page on your Android phone.</p>
+
+<div class="box">
+<p><strong>How it works:</strong> pick the apps that steal your time. After 10 minutes in one of them (you can change this), NOPE pops up on top of it. Keep scrolling and it gets firmer: two check-ins, a reality check, a 2-minute forced break, then the app locks.</p>
+<p class="dim" style="margin:0">Your data stays on your phone. NOPE only knows which app is open and for how long, never what you look at.</p>
+</div>
+
+<a class="dl" href="https://github.com/domer2103-bit/nope/releases/download/android-test/NOPE.apk">Download NOPE for Android</a>
+
+<h2><span>1.</span> Install it</h2>
+<ol>
+<li>Tap the download button above. If your phone warns that the file could be harmful, tap <b class="k">Download anyway</b>. (It says this about every app that isn't from the Play Store.)</li>
+<li>Open <b class="k">NOPE.apk</b> from the notification or your Downloads.</li>
+<li>If asked, allow your browser to <b class="k">Install unknown apps</b>, go back, then tap <b class="k">Install</b>.</li>
+<li>If Google Play Protect asks about it, tap <b class="k">More details</b> then <b class="k">Install anyway</b>.</li>
+</ol>
+
+<h2><span>2.</span> Set it up</h2>
+<ol>
+<li>Open <strong>NOPE.</strong> and tap <b class="k">Allow</b> next to <em>Usage access</em>. Find NOPE. in the list and switch it <span class="on">on</span>. Go back.</li>
+<li>Tap <b class="k">Allow</b> next to <em>Display over other apps</em>, switch it <span class="on">on</span>, and go back.</li>
+<li>Recommended: tap <b class="k">Open settings</b> under <em>Keep NOPE running</em> and set NOPE. to <b class="k">Unrestricted</b> or <b class="k">Don't optimise</b>, so your phone doesn't close it.</li>
+<li>Scroll down to <em>Your watchlist</em> and tick your apps. Popular ones like Instagram and TikTok are ticked for you.</li>
+<li>Tap <b class="k">Turn NOPE on</b>. Tap <b class="k">Try the popup</b> to see what it looks like.</li>
+</ol>
+
+<h2><span>3.</span> Pick how strict</h2>
+<p><strong>Gentle:</strong> when an app is locked, you can go back in after a 1 minute wait.<br>
+<strong>Commitment:</strong> a promise. You can break it, but only after a 5 minute wait.<br>
+<strong>Strict:</strong> no way in until the lock time is up.</p>
+
+<h2><span>?</span> If something doesn't work</h2>
+<div class="box">
+<p><strong>A switch is greyed out ("Restricted setting"):</strong> open your phone's Settings → Apps → NOPE. → tap the ⋮ menu at the top → <b class="k">Allow restricted settings</b>. Then try again.</p>
+<p><strong>NOPE stops popping up after a while:</strong> do step 3 under "Set it up" again. Some phones (Samsung, Xiaomi, Huawei) close background apps aggressively.</p>
+<p style="margin:0"><strong>Updating:</strong> just download and install again. Your settings stay.</p>
+</div>
+<p class="dim" style="margin-top:28px">Android 8 or newer. Test version, so expect rough edges.</p>
+</main>
+</body>
+</html>
