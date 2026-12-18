@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NOPE. Prototype</title>
+<meta name="description" content="Less scrolling. More living. A clickable prototype of the NOPE app.">
+<meta property="og:title" content="NOPE. Less scrolling. More living.">
+<meta property="og:description" content="Tap through the app that interrupts mindless scrolling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: tough-love friend. Short, loud, funny, a little emotional.
+IDEA: a bouncer at the door of your feed.
+COLOUR and TYPE: black, off-white, electric lime; amber and red as the scroll goes on. Archivo Black + Inter.
+LAYOUT: one column, thumb-reachable, big rounded buttons. On a computer it sits inside a phone frame.
+*/
+:root{--bg:#0b0b0b;--card:#161616;--card2:#1b1b1b;--line:#262626;--ink:#f4f1ea;--dim:#8d8a83;--lime:#d4f57a;--amber:#ffb23e;--red:#ff4b4b;--acc:var(--lime);
+  --disp:"Archivo Black",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#050505;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow:hidden}
+#phone{position:relative;width:100%;height:100dvh;background:var(--bg);overflow:hidden;margin:0 auto}
+@media (min-width:640px) and (min-height:700px){
+  body{display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#1a1f0c,#050505 60%)}
+  #phone{width:390px;height:min(844px,calc(100dvh - 40px));border-radius:46px;border:10px solid #1d1d1d;box-shadow:0 30px 80px #000c,0 0 0 1px #333}
+  #outside{display:block!important}
+}
+#outside{display:none;position:fixed;left:28px;bottom:24px;max-width:260px;color:var(--dim);font-size:14px}
+#outside b{font-family:var(--disp);font-weight:400;color:var(--ink);font-size:26px;display:block;line-height:1}
+#outside b i{color:var(--lime);font-style:normal}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;
+  padding:max(env(safe-area-inset-top),16px) 22px calc(max(env(safe-area-inset-bottom),16px) + 4px);opacity:0;pointer-events:none;transition:opacity .25s}
+.screen.on{opacity:1;pointer-events:auto}
+.screen.tabbed{padding-bottom:calc(max(env(safe-area-inset-bottom),12px) + 86px)}
+.screen::-webkit-scrollbar{display:none}
+
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;color:var(--dim);min-height:36px;padding-right:70px}
+.logo{font-family:var(--disp);color:var(--ink);font-size:22px;letter-spacing:-.5px}
+.logo b{color:var(--acc)}
+.step{font-weight:800;font-size:13px;color:var(--dim);letter-spacing:.06em}
+.back{background:none;border:0;color:var(--dim);font:600 15px Inter,sans-serif;padding:8px 0;cursor:pointer;min-height:40px}
+
+h1,.h1{font-family:var(--disp);font-weight:400;font-size:clamp(38px,11.5vw,52px);line-height:.98;letter-spacing:-1.2px;margin:18px 0 10px;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc)}
+h2{font-family:var(--disp);font-weight:400;font-size:22px;letter-spacing:-.3px;margin:26px 0 10px}
+.sub{color:var(--dim);margin:0 0 6px;font-size:16px}
+.sub strong{color:var(--ink)}
+.spacer{flex:1;min-height:18px}
+
+button{font-family:inherit}
+.btn{appearance:none;border:0;border-radius:18px;min-height:58px;padding:16px 20px;font:800 18px Inter,sans-serif;cursor:pointer;text-align:center;display:block;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--lime);color:#0b0b0b}
+.ghost{background:var(--card2);color:var(--ink)}
+.btns{display:grid;gap:10px;margin-top:16px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.link{background:none;border:0;color:var(--dim);font:600 15px Inter,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+
+/* chips and choices */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.choice{appearance:none;border:2px solid transparent;background:var(--card2);color:var(--ink);border-radius:18px;padding:16px;min-height:76px;text-align:left;font:800 16px Inter,sans-serif;cursor:pointer;position:relative;transition:border-color .15s,background .15s}
+.choice small{display:block;color:var(--dim);font-weight:600;font-size:13px;margin-top:2px}
+.choice .ic{font-size:22px;display:block;margin-bottom:6px}
+.choice.sel{border-color:var(--lime);background:#1d2312}
+.choice.sel::after{content:"✓";position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:var(--lime);color:#000;font-size:13px;display:grid;place-items:center}
+.seg{display:flex;gap:6px;background:var(--card);border-radius:16px;padding:5px;margin-top:8px}
+.seg button{flex:1;border:0;background:none;color:var(--dim);font:800 15px Inter,sans-serif;border-radius:12px;min-height:44px;cursor:pointer;padding:0 4px}
+.seg button.sel{background:var(--lime);color:#000}
+.field{margin-top:20px}
+.field>label,.field>.lab{display:block;font-weight:800}
+.field>.hint{color:var(--dim);font-size:14px}
+
+/* tiles */
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:400 18px var(--disp);color:#000;flex:none}
+.t-tiktok{background:linear-gradient(135deg,#25f4ee,#fe2c55)}
+.t-instagram{background:linear-gradient(135deg,#feda75,#d62976 55%,#4f5bd5)}
+.t-youtube{background:#ff3d3d}
+.t-facebook{background:#4f7bf0}
+.t-reddit{background:#ff6a2b}
+.t-games{background:#a78bfa}
+.t-x{background:#e7e7e7}
+.t-snapchat{background:#fffc00}
+
+/* cards */
+.card{background:var(--card);border-radius:22px;padding:18px}
+.row{display:flex;align-items:center;gap:12px}
+.row .grow{flex:1}
+.muted{color:var(--dim)}
+.small{font-size:14px}
+.big{font:400 40px/1 var(--disp);letter-spacing:-1px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font:400 30px/1.1 var(--disp);color:var(--acc)}
+.stat span{font-size:13px;color:var(--dim)}
+.bar{height:8px;background:#262626;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--lime)}
+.list{display:grid;gap:8px;margin-top:10px}
+.item{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:0;color:var(--ink);text-align:left;width:100%;font:inherit;cursor:pointer}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px;background:#222;color:var(--dim)}
+.pill.lime{background:#1d2312;color:var(--lime)}
+.pill.amber{background:#2a2010;color:var(--amber)}
+.pill.red{background:#2a1414;color:var(--red)}
+.banner{background:var(--lime);color:#000;border-radius:22px;padding:18px;margin-top:14px}
+.banner b{font:400 22px/1.1 var(--disp);display:block}
+
+/* ring */
+.ring{position:relative;width:200px;aspect-ratio:1;margin:8px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .track{stroke:#222}
+.ring .prog{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{display:block;font:400 34px/1 var(--disp)}
+.ring .mid span{font-size:13px;color:var(--dim)}
+
+/* toggles */
+.sw{position:relative;width:52px;height:32px;border-radius:99px;background:#333;border:0;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#f4f1ea;transition:transform .2s}
+.sw.on{background:var(--lime)}
+.sw.on::after{transform:translateX(20px);background:#0b0b0b}
+
+/* tab bar */
+#tabs{position:absolute;left:0;right:0;bottom:0;display:none;grid-template-columns:repeat(4,1fr);background:rgba(11,11,11,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px max(env(safe-area-inset-bottom),10px);z-index:5}
+#tabs.on{display:grid}
+#tabs button{background:none;border:0;color:var(--dim);font:700 11px Inter,sans-serif;display:grid;justify-items:center;gap:3px;min-height:52px;cursor:pointer}
+#tabs button svg{width:24px;height:24px}
+#tabs button.sel{color:var(--lime)}
+
+/* demo menu */
+#demoBtn{position:absolute;top:max(env(safe-area-inset-top),14px);right:16px;z-index:20;background:#1b1b1b;border:1px solid #333;color:var(--ink);border-radius:99px;font:800 12px Inter,sans-serif;padding:7px 12px;cursor:pointer;letter-spacing:.04em}
+#sheet{position:absolute;inset:0;z-index:30;background:#000a;display:none;align-items:flex-end}
+#sheet.on{display:flex}
+#sheet .in{background:#141414;width:100%;border-radius:26px 26px 0 0;padding:20px 20px max(env(safe-area-inset-bottom),20px);max-height:85%;overflow:auto}
+#sheet h3{font:400 22px var(--disp);margin:0 0 4px}
+#sheet .grid2 button{min-height:54px;font-size:14px}
+.toast{position:absolute;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:#000;font-weight:800;border-radius:99px;padding:12px 18px;z-index:40;opacity:0;transition:.25s;white-space:nowrap;pointer-events:none;font-size:14px}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* fake feed */
+#s-feed{padding:0;background:#000}
+.feedwrap{position:absolute;inset:0;overflow:hidden}
+.feedtrack{transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.post{height:100dvh;max-height:100%;position:relative;display:flex;align-items:flex-end;padding:0 18px 120px}
+#phone .post{height:var(--ph,100dvh)}
+.post p{font-weight:800;font-size:20px;margin:0;text-shadow:0 2px 12px #000;max-width:80%}
+.post small{display:block;font-weight:600;font-size:14px;opacity:.85;margin-bottom:4px}
+.side{position:absolute;right:14px;bottom:140px;display:grid;gap:18px;justify-items:center;font-weight:800;font-size:12px}
+.side i{width:42px;height:42px;border-radius:50%;background:#ffffff30;display:block}
+.feedhud{position:absolute;top:0;left:0;right:0;padding:max(env(safe-area-inset-top),16px) 18px 10px;display:flex;justify-content:space-between;align-items:center;z-index:3;background:linear-gradient(#000a,#0000)}
+.feedhud .clock{font:400 20px var(--disp)}
+.feedhud .lbl{font-size:12px;color:#ddd;font-weight:700}
+.feedfoot{position:absolute;left:0;right:0;bottom:0;padding:12px 18px max(env(safe-area-inset-bottom),16px);z-index:3;background:linear-gradient(#0000,#000c 40%);display:flex;gap:10px;align-items:center}
+.feedfoot .note{flex:1;font-size:13px;color:#ccc;font-weight:600}
+.speedbtn{background:#ffffff22;color:#fff;border:0;border-radius:99px;font:800 13px Inter,sans-serif;padding:10px 14px;cursor:pointer}
+
+/* interruptions */
+.stage{background:var(--bg)}
+.stage .dots{display:flex;gap:6px}
+.stage .dots i{width:22px;height:6px;border-radius:9px;background:#2a2a2a}
+.stage .dots i.on{background:var(--acc)}
+.stage .kicker{font-weight:800;font-size:14px;color:var(--acc);letter-spacing:.05em;text-transform:uppercase;margin-top:20px}
+.stage .huge{font:400 clamp(46px,14.5vw,68px)/.92 var(--disp);letter-spacing:-2px;margin:10px 0 14px;text-wrap:balance}
+.stage .huge em{font-style:normal;color:var(--acc)}
+.stage .msg{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink);margin:0}
+.stage .msg .who{display:block;color:var(--dim);font-size:13px;font-weight:800;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase}
+.pers{display:flex;gap:5px;margin-top:14px}
+.pers button{flex:1;background:#1b1b1b;border:1px solid #2c2c2c;color:var(--dim);border-radius:99px;font:800 12px Inter,sans-serif;padding:8px 4px;cursor:pointer;white-space:nowrap}
+.pers button.sel{background:var(--ink);color:#000;border-color:var(--ink)}
+.stage .anim{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+.stage .anim2{animation:up .5s .08s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.shake{animation:shake .5s .2s both}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.share{background:none;border:1px solid #333;color:var(--ink);border-radius:99px;font:800 13px Inter,sans-serif;padding:8px 14px;cursor:pointer}
+.bigstat{font:400 clamp(92px,30vw,130px)/.85 var(--disp);color:var(--acc);letter-spacing:-4px;margin-top:8px}
+.bigstat small{font-size:.32em;letter-spacing:-1px;color:var(--ink)}
+#s-stage5{background:var(--red);color:#0b0b0b;--acc:#0b0b0b}
+#s-stage5 .msg,#s-stage5 .sub{color:#0b0b0b}
+#s-stage5 .msg .who{color:#0b0b0b99}
+#s-stage5 .dots i{background:#0b0b0b33}
+#s-stage5 .dots i.on{background:#0b0b0b}
+#s-stage5 .pers button{background:#0b0b0b22;border-color:#0b0b0b33;color:#0b0b0b}
+#s-stage5 .pers button.sel{background:#0b0b0b;color:var(--red)}
+#s-stage5 .share{border-color:#0b0b0b55;color:#0b0b0b}
+#s-stage5 .primary{background:#0b0b0b;color:var(--red)}
+#s-stage5 .ghost{background:#0b0b0b22;color:#0b0b0b}
+#s-stage5 .logo{color:#0b0b0b}
+.lockmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.lockmodes button{border:2px solid #0b0b0b33;background:transparent;color:#0b0b0b;border-radius:14px;padding:10px 4px;font:800 14px Inter,sans-serif;cursor:pointer}
+.lockmodes button small{display:none}
+.lockmodes button.sel{background:#0b0b0b;color:var(--red);border-color:#0b0b0b}
+.lockcard{background:#0b0b0b;color:var(--ink);border-radius:22px;padding:16px 18px;margin-top:14px}
+.lockcard b{font:400 26px/1.05 var(--disp);color:var(--red);display:block}
+
+/* pricing */
+.plan{border-radius:24px;padding:20px;background:var(--card);border:2px solid var(--line);margin-top:12px}
+.plan.plus{border-color:var(--lime);background:#141a0a}
+.plan h3{margin:0;font:400 24px var(--disp)}
+.plan .price{font:400 44px/1 var(--disp);margin:10px 0 4px}
+.plan .price small{font:600 15px Inter,sans-serif;color:var(--dim)}
+.plan ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.plan li::before{content:"✓  ";color:var(--lime);font-weight:800}
+.plan li.no{color:#666}
+.plan li.no::before{content:"–  ";color:#555}
+.save{background:var(--lime);color:#000;font-weight:800;font-size:12px;border-radius:99px;padding:3px 9px;margin-left:6px}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px;margin-top:14px;position:relative}
+.week div{display:grid;gap:6px;justify-items:center;align-self:stretch;align-content:end}
+.week i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#333}
+.week i.good{background:var(--lime)}
+.week span{font-size:12px;color:var(--dim);font-weight:700}
+.goal{position:absolute;left:0;right:0;border-top:2px dashed #ffffff40}
+.goal span{position:absolute;right:0;top:-20px;font-size:11px;color:var(--dim);font-weight:700}
+.streak{display:flex;gap:8px;margin-top:12px}
+.streak i{flex:1;aspect-ratio:1;border-radius:50%;background:#222;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#555}
+.streak i.on{background:var(--lime);color:#000}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.badges div{background:var(--card);border-radius:16px;padding:14px 8px;text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
+.badges div b{display:block;font-size:26px;margin-bottom:4px}
+.badges div.lock{opacity:.35}
+
+.setrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .grow{flex:1}
+.setrow .grow b{display:block;font-weight:800}
+.setrow .grow small{color:var(--dim);font-size:13px}
+.setgroup{background:var(--card);border-radius:22px;padding:4px 16px;margin-top:10px}
+.setblock{padding:14px 0;border-bottom:1px solid var(--line)}
+.setblock:last-child{border-bottom:0}
+.setblock b{display:block;font-weight:800}
+.setblock small{color:var(--dim);font-size:13px}
+.setblock .seg{background:#0f0f0f}
+.chev{color:var(--dim);font-weight:800}
+
+.perm{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:20px;padding:16px;margin-top:10px}
+.perm .ic{width:44px;height:44px;border-radius:14px;background:#222;display:grid;place-items:center;font-size:22px;flex:none}
+.perm b{display:block}
+.perm small{color:var(--dim);font-size:14px}
+.ideas{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.ideas li{background:var(--card);border-radius:14px;padding:12px 16px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="outside"><b>NOPE<i>.</i></b>Clickable prototype. Best on your phone: open this same link there. Use the DEMO button to jump to any screen.</div>
+<div id="phone">
+
+<!-- ============ ONBOARDING ============ -->
+<section class="screen" id="s-welcome">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <div class="spacer"></div>
+  <h1 style="font-size:clamp(46px,14vw,64px)">Your phone has had enough of <em>your time.</em></h1>
+  <p class="sub">NOPE steps in when you've been scrolling too long. Funny, firm, and on your side.</p>
+  <div class="spacer"></div>
+  <div class="btns">
+    <button class="btn primary" data-go="why">Take back control</button>
+    <button class="link" data-go="home" data-skip>I've been here before</button>
+  </div>
+  <p class="sub small" style="text-align:center;margin-top:4px">Less scrolling. More living.</p>
+</section>
+
+<section class="screen" id="s-why">
+  <div class="top"><button class="back" data-go="welcome">← Back</button><span class="step">01 / 05</span></div>
+  <h1>Why are you <em>here?</em></h1>
+  <p class="sub">Pick any. NOPE uses this to make the nudges hit home.</p>
+  <div class="grid2" id="whyGrid"></div>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" data-go="distractions">Next</button></div>
+</section>
+
+<section class="screen" id="s-distractions">
+  <div class="top"><button class="back" data-go="why">← Back</button><span class="step">02 / 05</span></div>
+  <h1>Choose your <em>distractions.</em></h1>
+  <p class="sub">The apps that steal the most time. Be honest. Nobody's watching. (Well, NOPE is.)</p>
+  <div class="grid2" id="appGrid"></div>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" data-go="limits">Next</button></div>
+</section>
+
+<section class="screen" id="s-limits">
+  <div class="top"><button class="back" data-go="distractions">← Back</button><span class="step">03 / 05</span></div>
+  <h1>Set your <em>limits.</em></h1>
+  <p class="sub">You can change these any time.</p>
+  <div class="field"><span class="lab">First check-in after</span><span class="hint">How long you can scroll before NOPE says hi.</span><div class="seg" data-seg="first" data-opts="3,5,10,15" data-suffix=" min"></div></div>
+  <div class="field"><span class="lab">Daily allowance</span><span class="hint">Total time on your distractions per day.</span><div class="seg" data-seg="allow" data-opts="30,60,90,120" data-fmt="hm"></div></div>
+  <div class="field"><span class="lab">Max session</span><span class="hint">After this, NOPE locks the app.</span><div class="seg" data-seg="maxs" data-opts="15,20,25,30" data-suffix=" min"></div></div>
+  <div class="field"><span class="lab">How should NOPE talk to you?</span><div class="seg" data-seg="voice" data-opts="funny,tough,emotional" data-labels="Funny,Tough love,Emotional"></div></div>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" data-go="connect">Next</button></div>
+</section>
+
+<section class="screen" id="s-connect">
+  <div class="top"><button class="back" data-go="limits">← Back</button><span class="step">04 / 05</span></div>
+  <h1>Connect <em>NOPE.</em></h1>
+  <p class="sub">To step in at the right moment, NOPE needs two things from your phone.</p>
+  <div class="perm"><div class="ic">⏱</div><div class="grow"><b>Screen Time access</b><small>So NOPE can see how long you've been in TikTok and friends. It never sees what you look at.</small></div><button class="sw" data-perm="0" aria-label="Allow Screen Time"></button></div>
+  <div class="perm"><div class="ic">🔔</div><div class="grow"><b>Notifications</b><small>So NOPE can tap you on the shoulder.</small></div><button class="sw" data-perm="1" aria-label="Allow notifications"></button></div>
+  <p class="sub small" style="margin-top:14px">🔒 Your data stays on your phone. No ads. No selling. Ever.</p>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" id="connectNext">Allow and continue</button></div>
+</section>
+
+<section class="screen" id="s-plan">
+  <div class="top"><button class="back" data-go="connect">← Back</button><span class="step">05 / 05</span></div>
+  <h1>Pick your <em>plan.</em></h1>
+  <div id="planBox"></div>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" id="planGo">Get NOPE Plus</button><button class="btn ghost" data-go="home">Start free</button></div>
+</section>
+
+<!-- ============ TABS ============ -->
+<section class="screen tabbed" id="s-home">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <h1 style="font-size:clamp(36px,10.5vw,46px)">Take your time <em>back.</em></h1>
+  <p class="sub" id="homeDate"></p>
+  <div class="card" style="margin-top:12px">
+    <div class="ring" style="width:180px">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="homeRing" cx="60" cy="60" r="52"/></svg>
+      <div class="mid"><div><b id="homeUsed">1h 12m</b><span id="homeOf">of 1h 30m today</span></div></div>
+    </div>
+    <p class="small muted" style="text-align:center;margin:4px 0 0" id="homeLeft">18 minutes left in today's allowance</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>38m</b><span>time reclaimed today</span></div>
+    <div class="stat"><b>6 days</b><span>current streak</span></div>
+  </div>
+  <div class="banner"><b>You're doing better. Keep going.</b><span class="small">That's 22 minutes less than this time last week.</span></div>
+  <h2>Watchlist today</h2>
+  <div class="list" id="homeList"></div>
+  <div class="btns"><button class="btn ghost" data-go="feed">▶ Try it: start a scroll session</button></div>
+</section>
+
+<section class="screen tabbed" id="s-apps">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <h1 style="font-size:clamp(36px,10.5vw,46px)">Your <em>watchlist.</em></h1>
+  <p class="sub">Tap the switch to watch an app. Pick how hard NOPE locks it when time's up.</p>
+  <div class="list" id="appsList"></div>
+  <h2>Lock modes</h2>
+  <div class="list">
+    <div class="item"><span class="pill lime">Gentle</span><span class="grow small muted">A one-minute wait, then you can go back in.</span></div>
+    <div class="item"><span class="pill amber">Strict</span><span class="grow small muted">Locked for the full lock time. No way round it.</span></div>
+    <div class="item"><span class="pill red">Commitment</span><span class="grow small muted">You decide in advance: “No TikTok until tomorrow morning.”</span></div>
+  </div>
+</section>
+
+<section class="screen tabbed" id="s-progress">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <h1 style="font-size:clamp(36px,10.5vw,46px)">Look at <em>you.</em></h1>
+  <div class="card" style="margin-top:8px">
+    <span class="small muted" style="font-weight:800">TIME RECLAIMED THIS WEEK</span>
+    <div class="big" style="color:var(--lime);margin-top:6px">4h 12m</div>
+    <p class="small muted" style="margin:6px 0 0">That's 2 films, 1 long walk and a proper night's sleep.</p>
+  </div>
+  <h2>This week</h2>
+  <div class="card">
+    <div class="week" id="week"></div>
+    <p class="small muted" style="margin:10px 0 0">Lime days = under your 1h 30m allowance.</p>
+  </div>
+  <h2>Streak: 6 days 🔥</h2>
+  <div class="streak" id="streak"></div>
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><b>23</b><span>times you said NOPE this week</span></div>
+    <div class="stat"><b>−31%</b><span>scrolling vs. your first week</span></div>
+    <div class="stat"><b>11m</b><span>average session (was 26m)</span></div>
+    <div class="stat"><b>2</b><span>commitments kept</span></div>
+  </div>
+  <h2>Milestones</h2>
+  <div class="badges">
+    <div><b>✋</b>First NOPE</div>
+    <div><b>🔥</b>5-day streak</div>
+    <div><b>⏳</b>10 hours back</div>
+    <div class="lock"><b>🌙</b>No-scroll night</div>
+    <div class="lock"><b>🏆</b>30-day streak</div>
+    <div class="lock"><b>🧠</b>Brain back</div>
+  </div>
+</section>
+
+<section class="screen tabbed" id="s-settings">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <h1 style="font-size:clamp(36px,10.5vw,46px)">Your <em>rules.</em></h1>
+
+  <h2>Personality</h2>
+  <div class="setgroup">
+    <div class="setblock"><b>Message style</b><small>How NOPE talks when it steps in.</small><div class="seg" data-seg="voice" data-opts="funny,tough,emotional" data-labels="Funny,Tough love,Emotional"></div></div>
+    <div class="setrow"><div class="grow"><b>Make it personal</b><small>Remind me why I'm doing this.</small></div><button class="sw" data-tog="personal" aria-label="Make it personal"></button></div>
+  </div>
+
+  <h2>Interventions</h2>
+  <div class="setgroup">
+    <div class="setblock"><b>First intervention</b><small>After this long in a watched app.</small><div class="seg" data-seg="first" data-opts="3,5,10,15" data-suffix=" min"></div></div>
+    <div class="setblock"><b>Repeat every</b><div class="seg" data-seg="repeat" data-opts="3,5,10" data-suffix=" min"></div></div>
+    <div class="setblock"><b>Daily allowance</b><div class="seg" data-seg="allow" data-opts="30,60,90,120" data-fmt="hm"></div></div>
+    <div class="setblock"><b>Max session</b><div class="seg" data-seg="maxs" data-opts="15,20,25,30" data-suffix=" min"></div></div>
+    <div class="setblock"><b>Cooling-off break</b><small>The forced pause before the lock.</small><div class="seg" data-seg="cool" data-opts="1,2,5" data-suffix=" min"></div></div>
+    <div class="setblock"><b>Lock duration</b><div class="seg" data-seg="lockd" data-opts="15,30,60,240" data-fmt="hm"></div></div>
+    <div class="setblock"><b>Lock mode</b><div class="seg" data-seg="lockmode" data-opts="gentle,strict,commit" data-labels="Gentle,Strict,Commit"></div></div>
+    <div class="setrow"><div class="grow"><b>Strict mode</b><small>No skipping. No “just one more”.</small></div><button class="sw" data-tog="strict" aria-label="Strict mode"></button></div>
+  </div>
+
+  <h2>Peace and quiet</h2>
+  <div class="setgroup">
+    <div class="setrow"><div class="grow"><b>Quiet hours</b><small>22:30 to 07:00. Watched apps lock at bedtime.</small></div><button class="sw" data-tog="quiet" aria-label="Quiet hours"></button></div>
+    <div class="setrow"><div class="grow"><b>Emergency exceptions</b><small>Phone, Messages and Maps always work.</small></div><button class="sw" data-tog="emerg" aria-label="Emergency exceptions"></button></div>
+  </div>
+
+  <h2>NOPE Plus</h2>
+  <div class="setgroup">
+    <button class="setrow item" style="background:none;padding:14px 0;border-radius:0" data-go="pricing"><div class="grow"><b>Plans and pricing</b><small>Free, or Plus from £2.99 a month</small></div><span class="chev">›</span></button>
+    <button class="setrow item" style="background:none;padding:14px 0;border-radius:0" data-go="welcome"><div class="grow"><b>Replay the welcome</b><small>See onboarding again</small></div><span class="chev">›</span></button>
+  </div>
+  <p class="sub small" style="text-align:center;margin-top:20px">NOPE. prototype · demo data only</p>
+</section>
+
+<section class="screen" id="s-pricing">
+  <div class="top"><button class="back" data-back>← Back</button><span class="logo">NOPE<b>.</b></span></div>
+  <h1>Go <em>Plus.</em></h1>
+  <p class="sub">Free gets you started. Plus gets you free.</p>
+  <div id="planBox2"></div>
+  <div class="btns"><button class="btn primary" id="planGo2">Get NOPE Plus</button></div>
+  <p class="sub small" style="text-align:center;margin-top:10px">Cancel any time. Prototype: nothing is charged.</p>
+</section>
+
+<!-- ============ SCROLL SIMULATION ============ -->
+<section class="screen" id="s-feed">
+  <div class="feedwrap"><div class="feedtrack" id="feedTrack"></div></div>
+  <div class="feedhud"><div><div class="lbl" id="feedApp">TIKTOK · SIMULATION</div><div class="clock" id="feedClock">0 min</div></div><button class="speedbtn" id="feedExit">✕ Exit</button></div>
+  <div class="feedfoot"><span class="note">Demo time: 1 second = 1 minute of scrolling.</span><button class="speedbtn" id="feedSkip">Skip ahead ⏩</button></div>
+</section>
+
+<!-- ============ INTERRUPTIONS ============ -->
+<section class="screen stage" id="s-stage1"></section>
+<section class="screen stage" id="s-stage2"></section>
+<section class="screen stage" id="s-stage3"></section>
+<section class="screen stage" id="s-stage4"></section>
+<section class="screen stage" id="s-stage5"></section>
+
+<section class="screen" id="s-done">
+  <div class="top"><span class="logo">NOPE<b>.</b></span></div>
+  <h1 style="font-size:clamp(50px,15vw,66px)">Good <em>call.</em></h1>
+  <p class="sub" id="doneLine">That's one less scroll. Your future self says thanks.</p>
+  <div class="stats" style="margin-top:16px">
+    <div class="stat"><b id="doneMin">+12m</b><span>reclaimed just now</span></div>
+    <div class="stat"><b>4</b><span>times you said NOPE today</span></div>
+  </div>
+  <p class="sub" style="margin-top:18px"><strong>Try one of these instead:</strong></p>
+  <ul class="ideas" id="ideas"></ul>
+  <div class="spacer"></div>
+  <div class="btns"><button class="btn primary" data-go="home">Back to NOPE</button></div>
+</section>
+
+<nav id="tabs">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button data-tab="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Apps</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+</nav>
+
+<button id="demoBtn">DEMO</button>
+<div id="sheet"><div class="in">
+  <h3>Jump to a screen</h3>
+  <p class="sub small">This is a prototype with made-up data. Nothing is blocked for real.</p>
+  <div class="grid2" style="margin-top:10px">
+    <button class="choice" data-go="welcome">Welcome</button>
+    <button class="choice" data-go="home">Dashboard</button>
+    <button class="choice" data-go="feed">▶ Scroll simulation</button>
+    <button class="choice" data-go="pricing">Pricing</button>
+    <button class="choice" data-go="stage1">1 · Just checking</button>
+    <button class="choice" data-go="stage2">2 · Still scrolling?</button>
+    <button class="choice" data-go="stage3">3 · 7.5 hours</button>
+    <button class="choice" data-go="stage4">4 · NOPE. Enough.</button>
+    <button class="choice" data-go="stage5">5 · Done here (lock)</button>
+    <button class="choice" data-go="settings">Settings</button>
+  </div>
+  <div class="btns"><button class="btn ghost" id="sheetClose">Close</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+/* ---------- demo state ---------- */
+const APPS = {
+  tiktok:{n:'TikTok', l:'T', today:41, lim:30, mode:'commit'},
+  instagram:{n:'Instagram', l:'I', today:18, lim:30, mode:'gentle'},
+  youtube:{n:'YouTube', l:'Y', today:9, lim:30, mode:'gentle'},
+  facebook:{n:'Facebook', l:'F', today:0, lim:20, mode:'gentle'},
+  reddit:{n:'Reddit', l:'R', today:4, lim:20, mode:'strict'},
+  games:{n:'Games', l:'G', today:0, lim:30, mode:'gentle'}
+};
+const WHY = {
+  family:{n:'Family', i:'👨‍👩‍👧', s:'More time with them'},
+  productivity:{n:'Productivity', i:'⚡', s:'Get stuff done'},
+  sleep:{n:'Sleep', i:'🌙', s:'No more 1am scrolling'},
+  wellbeing:{n:'Wellbeing', i:'🌱', s:'Feel better'},
+  focus:{n:'Focus', i:'🎯', s:'Think in long lines'},
+  other:{n:'Something else', i:'✨', s:'My own reasons'}
+};
+const S = {
+  why:new Set(['family','sleep']),
+  apps:new Set(['tiktok','instagram','youtube','reddit']),
+  watch:{tiktok:true, instagram:true, youtube:true, facebook:false, reddit:true, games:false},
+  first:'5', repeat:'5', allow:'90', maxs:'25', cool:'2', lockd:'60', lockmode:'commit', voice:'funny',
+  personal:true, strict:false, quiet:true, emerg:true, perms:[false,false], yearly:true,
+  feedApp:'tiktok', feedMin:0
+};
+
+/* ---------- the five interruptions ---------- */
+const STAGES = [
+  {c:'--lime', kicker:'Check-in 1', head:'Just <em>checking...</em>',
+    funny:'Five minutes in. Your thumb is warming up nicely.',
+    tough:'Five minutes. Did you open this on purpose?',
+    emotional:'Hey. Just making sure you’re okay in there.',
+    btnStay:'Keep scrolling', btnGo:'I’m good, I’m out'},
+  {c:'--lime', kicker:'Check-in 2', head:'Are we still <em>scrolling?</em>',
+    funny:'The algorithm says thanks. It’s having a lovely time.',
+    tough:'Ten minutes. What were you actually looking for?',
+    emotional:'Is this making you feel better, or just busy?',
+    btnStay:'Five more minutes', btnGo:'Okay, I’m done'},
+  {c:'--amber', kicker:'Reality check', head:'That’s <em>7.5 hours</em> a week.', big:true,
+    funny:'That’s a whole season of a show you’d actually enjoy.',
+    tough:'A full working day, every week. Gone. Into the feed.',
+    emotional:'That’s time you’ll never get back. You deserve better than this.',
+    btnStay:'Keep going anyway', btnGo:'Take my time back'},
+  {c:'--red', kicker:'Forced break', head:'NOPE. <em>Enough.</em>', timer:true,
+    funny:'Phone down. Two minutes. Stare at a wall. Walls are underrated.',
+    tough:'Two-minute break. Not optional. Breathe.',
+    emotional:'Let’s pause together. Two minutes, just for you.',
+    btnStay:null, btnGo:'End my session'},
+  {c:'--red', kicker:'Session over', head:'We’re done <em>here.</em>', lock:true,
+    funny:'That’s the max. The feed will survive without you. Probably.',
+    tough:'25 minutes. That’s your limit. Locked.',
+    emotional:'You did enough scrolling today. Go do something that fills you up.',
+    btnStay:null, btnGo:'Fine. You win.'}
+];
+const PERSONAL = {
+  family:'You said you’re doing this for your family. They’re right there.',
+  productivity:'You said you wanted to get stuff done. This isn’t it.',
+  sleep:'You said you wanted better sleep. Tomorrow-you is begging.',
+  wellbeing:'You said you wanted to feel better. Does this feel better?',
+  focus:'You said you wanted your focus back. It’s waiting for you.',
+  other:'Remember why you downloaded NOPE.'
+};
+const VOICES = [['funny','Funny'],['tough','Tough love'],['emotional','Emotional'],['personal','Personal']];
+let stageVoice = null; // null = use settings
+const IDEAS = ['Drink a glass of water','Stand up and stretch for a minute','Text someone you actually like','Step outside for some air','Read two pages of a book','Write down one thing you want to do today','Tidy one small thing','Ten slow breaths'];
+
+/* ---------- helpers ---------- */
+const hm = m => { m = +m; const h = Math.floor(m/60), r = m%60; return h ? (r ? h+'h '+r+'m' : h+'h') : r+'m'; };
+const fmtOpt = (el, v) => el.dataset.fmt === 'hm' ? hm(v) : v + (el.dataset.suffix || '');
+let toastT;
+const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); };
+const setAcc = v => $('phone').style.setProperty('--acc', v ? 'var('+v+')' : 'var(--lime)');
+const minuteOf = n => +S.first + (n-1) * +S.repeat;
+
+/* ---------- navigation ---------- */
+const TABS = ['home','apps','progress','settings'];
+let cur = null, hist = [];
+function go(name, opts={}){
+  if (!$('s-'+name)) name = 'welcome';
+  if (cur && cur !== name && !opts.noHist) hist.push(cur);
+  if (cur === 'feed' && name !== 'feed') stopFeed(name.startsWith('stage'));
+  if (cur === 'stage4' && name !== 'stage4') stopBreak();
+  cur = name;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 's-'+name));
+  const tabbed = TABS.includes(name);
+  $('tabs').classList.toggle('on', tabbed);
+  $$('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === name));
+  $('demoBtn').style.display = (name === 'feed') ? 'none' : '';
+  setAcc(null);
+  const sc = $('s-'+name); sc.scrollTop = 0;
+  if (RENDER[name]) RENDER[name](opts);
+  history.replaceState(null, '', '#'+name);
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); $('sheet').classList.remove('on'); if (g.dataset.go === 'feed') S.feedMin = 0; go(g.dataset.go); return; }
+  const t = e.target.closest('[data-tab]');
+  if (t) { go(t.dataset.tab); return; }
+  const b = e.target.closest('[data-back]');
+  if (b) { go(hist.pop() || 'home', {noHist:true}); }
+});
+$('demoBtn').onclick = () => $('sheet').classList.add('on');
+$('sheetClose').onclick = () => $('sheet').classList.remove('on');
+$('sheet').onclick = e => { if (e.target.id === 'sheet') $('sheet').classList.remove('on'); };
+
+/* ---------- segmented controls and switches (shared state) ---------- */
+function drawSegs(){
+  $$('[data-seg]').forEach(el => {
+    const key = el.dataset.seg, opts = el.dataset.opts.split(','), labels = el.dataset.labels ? el.dataset.labels.split(',') : null;
+    el.innerHTML = opts.map((o,i) => '<button data-v="'+o+'" class="'+(S[key]===o?'sel':'')+'">'+(labels?labels[i]:fmtOpt(el,o))+'</button>').join('');
+  });
+  $$('[data-tog]').forEach(el => el.classList.toggle('on', !!S[el.dataset.tog]));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-seg] button');
+  if (b) { S[b.closest('[data-seg]').dataset.seg] = b.dataset.v; drawSegs(); return; }
+  const t = e.target.closest('[data-tog]');
+  if (t) { S[t.dataset.tog] = !S[t.dataset.tog]; drawSegs(); if (t.dataset.tog==='strict' && S.strict) toast('Strict mode on. No mercy.'); }
+});
+
+/* ---------- onboarding ---------- */
+function drawWhy(){
+  $('whyGrid').innerHTML = Object.entries(WHY).map(([k,w]) =>
+    '<button class="choice '+(S.why.has(k)?'sel':'')+'" data-why="'+k+'"><span class="ic">'+w.i+'</span>'+w.n+'<small>'+w.s+'</small></button>').join('');
+}
+$('whyGrid').onclick = e => { const b = e.target.closest('[data-why]'); if (!b) return; const k = b.dataset.why; S.why.has(k) ? S.why.delete(k) : S.why.add(k); drawWhy(); };
+function drawAppGrid(){
+  $('appGrid').innerHTML = Object.entries(APPS).map(([k,a]) =>
+    '<button class="choice '+(S.apps.has(k)?'sel':'')+'" data-app="'+k+'"><span class="tile t-'+k+'" style="margin-bottom:8px">'+a.l+'</span>'+a.n+'</button>').join('');
+}
+$('appGrid').onclick = e => { const b = e.target.closest('[data-app]'); if (!b) return; const k = b.dataset.app; S.apps.has(k) ? S.apps.delete(k) : S.apps.add(k); S.watch[k] = S.apps.has(k); drawAppGrid(); };
+$$('[data-perm]').forEach(el => el.onclick = () => { const i = +el.dataset.perm; S.perms[i] = !S.perms[i]; el.classList.toggle('on', S.perms[i]); });
+$('connectNext').onclick = () => {
+  S.perms = [true,true]; $$('[data-perm]').forEach(el => el.classList.add('on'));
+  setTimeout(() => go('plan'), 350);
+};
+
+/* ---------- pricing ---------- */
+function planHTML(){
+  return '<div class="seg" style="margin-top:6px"><button data-yr="0" class="'+(!S.yearly?'sel':'')+'">Monthly</button><button data-yr="1" class="'+(S.yearly?'sel':'')+'">Yearly <span class="save" style="'+(S.yearly?'background:#000;color:var(--lime)':'')+'">−44%</span></button></div>' +
+  '<div class="plan plus"><div class="row"><h3 class="grow">NOPE Plus</h3><span class="pill lime">Most popular</span></div>' +
+  '<div class="price">'+(S.yearly?'£19.99<small> / year</small>':'£2.99<small> / month</small>')+'</div>' +
+  '<span class="small muted">'+(S.yearly?'That’s £1.67 a month. Less than one coffee.':'Billed monthly. Cancel any time.')+'</span>' +
+  '<ul><li>Unlimited watched apps</li><li>All 5 interruption stages</li><li>Strict and Commitment lock modes</li><li>All message personalities + Make It Personal</li><li>Quiet hours and full progress history</li></ul></div>' +
+  '<div class="plan"><div class="row"><h3 class="grow">Free</h3><span class="price" style="font-size:28px;margin:0">£0</span></div>' +
+  '<ul><li>Watch up to 3 apps</li><li>Check-ins and daily stats</li><li>Gentle lock mode</li><li class="no">Strict and Commitment locks</li><li class="no">Make It Personal</li></ul></div>';
+}
+function drawPlans(){ $('planBox').innerHTML = planHTML(); $('planBox2').innerHTML = planHTML(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-yr]'); if (b) { S.yearly = b.dataset.yr === '1'; drawPlans(); } });
+const buy = () => { toast('Prototype: nothing charged 😉'); setTimeout(() => go('home'), 900); };
+$('planGo').onclick = buy; $('planGo2').onclick = buy;
+
+/* ---------- dashboard ---------- */
+function watched(){ return Object.keys(APPS).filter(k => S.watch[k]); }
+function drawHome(){
+  const d = new Date();
+  $('homeDate').textContent = d.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'}) + ' · Day 6 with NOPE';
+  const used = watched().reduce((a,k) => a + APPS[k].today, 0) + 4;
+  const allow = +S.allow, C = 2*Math.PI*52, ring = $('homeRing');
+  ring.style.strokeDasharray = C;
+  ring.style.strokeDashoffset = C * (1 - Math.min(1, used/allow));
+  ring.style.stroke = used > allow ? 'var(--red)' : used > allow*.75 ? 'var(--amber)' : 'var(--lime)';
+  $('homeUsed').textContent = hm(used);
+  $('homeOf').textContent = 'of ' + hm(allow) + ' today';
+  $('homeLeft').textContent = used > allow ? hm(used-allow) + ' over today’s allowance. Tomorrow’s a new day.' : hm(allow-used) + ' left in today’s allowance';
+  const max = Math.max(...watched().map(k => APPS[k].today), 1);
+  $('homeList').innerHTML = watched().map(k => { const a = APPS[k];
+    return '<button class="item" data-feed="'+k+'"><span class="tile t-'+k+'">'+a.l+'</span><span class="grow"><b>'+a.n+'</b><div class="bar"><i style="width:'+(a.today/max*100)+'%;background:'+(a.today>a.lim?'var(--amber)':'var(--lime)')+'"></i></div></span><b style="font-family:var(--disp);font-weight:400;font-size:18px">'+a.today+'m</b></button>'; }).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-feed]'); if (b) { S.feedApp = b.dataset.feed; S.feedMin = 0; go('feed'); } });
+
+function drawApps(){
+  const modeName = {gentle:['Gentle','lime'], strict:['Strict','amber'], commit:['Commitment','red']};
+  $('appsList').innerHTML = Object.entries(APPS).map(([k,a]) => {
+    const m = modeName[a.mode], on = S.watch[k];
+    return '<div class="item" style="flex-wrap:wrap;'+(on?'':'opacity:.55')+'"><span class="tile t-'+k+'">'+a.l+'</span><span class="grow"><b>'+a.n+'</b><br><span class="small muted">'+(on?a.today+'m today · limit '+a.lim+'m':'Not watched')+'</span></span>' +
+      '<button class="sw '+(on?'on':'')+'" data-watch="'+k+'" aria-label="Watch '+a.n+'"></button>' +
+      (on ? '<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:4px"><span class="small muted" style="flex:1">When time’s up:</span><button class="pill '+m[1]+'" data-mode="'+k+'" style="border:0;cursor:pointer;padding:7px 12px">'+m[0]+' ↻</button></div>' : '') +
+      '</div>';
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-watch]');
+  if (w) { const k = w.dataset.watch; S.watch[k] = !S.watch[k]; drawApps(); return; }
+  const m = e.target.closest('[data-mode]');
+  if (m) { const a = APPS[m.dataset.mode], order = ['gentle','strict','commit']; a.mode = order[(order.indexOf(a.mode)+1)%3]; drawApps(); }
+});
+
+function drawProgress(){
+  const days = [['M',72],['T',95],['W',61],['T',54],['F',88],['S',47],['S',39]], max = 120, goal = +S.allow;
+  $('week').innerHTML = days.map(([d,m]) => '<div><span style="color:var(--ink)">'+m+'</span><i class="'+(m<=goal?'good':'')+'" style="height:'+(m/max*100)+'px"></i><span>'+d+'</span></div>').join('') +
+    '<div class="goal" style="bottom:'+(goal/max*100+22)+'px"><span>goal '+hm(goal)+'</span></div>';
+  $('streak').innerHTML = ['M','T','W','T','F','S','S'].map((d,i) => '<i class="'+(i<6?'on':'')+'">'+d+'</i>').join('');
+}
+
+/* ---------- scroll simulation ---------- */
+const POSTS = [
+  ['#ff2d7a','#5b2bff','@daily.chaos','POV: you said “one more video” 40 minutes ago'],
+  ['#00c2a8','#0047ff','@lifehacks','This one trick will change your morning (it won’t)'],
+  ['#ff8a00','#ff2d2d','@cats.of.london','He knocked it off the table. Again.'],
+  ['#7a5cff','#ff4fd8','@gymtok','Day 1 of asking you to drink water'],
+  ['#00b4ff','#00ffa3','@foodie','Making a sandwich for 9 minutes straight'],
+  ['#ffcc00','#ff5e3a','@hottakes','Unpopular opinion: you should be asleep'],
+  ['#3a86ff','#8338ec','@travel','Places you’ll see on your phone instead'],
+  ['#fb5607','#ffbe0b','@news.ish','Something happened. Here’s how to feel about it.']
+];
+let feedTimer = null, postIdx = 0, feedWasPaused = false;
+function buildFeed(){
+  const ph = $('s-feed').clientHeight || window.innerHeight;
+  $('phone').style.setProperty('--ph', ph+'px');
+  $('feedTrack').innerHTML = POSTS.concat(POSTS).map(([a,b,u,t]) =>
+    '<div class="post" style="background:linear-gradient(160deg,'+a+','+b+')"><div><small>'+u+'</small><p>'+t+'</p></div><div class="side"><div><i></i>'+(Math.floor(Math.random()*90)+10)+'K</div><div><i></i>'+(Math.floor(Math.random()*900)+100)+'</div><div><i></i>Share</div></div></div>').join('');
+}
+function startFeed(){
+  const a = APPS[S.feedApp] || APPS.tiktok;
+  $('feedApp').textContent = a.n.toUpperCase() + ' · SIMULATION';
+  if (!$('feedTrack').children.length) buildFeed();
+  updateClock();
+  clearInterval(feedTimer);
+  feedTimer = setInterval(tickFeed, 1000);
+}
+function updateClock(){ $('feedClock').textContent = S.feedMin + ' min'; }
+function tickFeed(){
+  S.feedMin++;
+  updateClock();
+  postIdx = (postIdx + 1) % POSTS.length;
+  const ph = $('s-feed').clientHeight;
+  $('feedTrack').style.transform = 'translateY(' + (-postIdx*ph) + 'px)';
+  for (let n = 1; n <= 5; n++) if (S.feedMin === minuteOf(n)) { go('stage'+n, {fromFeed:true}); return; }
+}
+function stopFeed(){ clearInterval(feedTimer); feedTimer = null; }
+$('feedExit').onclick = () => go('home');
+$('feedSkip').onclick = () => {
+  const next = [1,2,3,4,5].map(minuteOf).find(m => m > S.feedMin);
+  if (next) { S.feedMin = next - 1; tickFeed(); }
+};
+
+/* ---------- interruption screens ---------- */
+let fromFeed = false;
+function stageLine(st, n){
+  const v = stageVoice || S.voice;
+  if (v === 'personal') {
+    const why = [...S.why][0] || 'other';
+    return {who:'Make it personal', t: PERSONAL[why]};
+  }
+  const who = {funny:'Funny', tough:'Tough love', emotional:'Emotional'}[v];
+  return {who, t: st[v]};
+}
+function drawStage(n, opts={}){
+  fromFeed = !!opts.fromFeed;
+  const st = STAGES[n-1], el = $('s-stage'+n), app = (APPS[S.feedApp]||APPS.tiktok).n;
+  if (n < 5) setAcc(st.c); else setAcc(null);
+  const line = stageLine(st, n);
+  const mins = minuteOf(n);
+  const v = stageVoice || S.voice;
+  let mid = '';
+  if (st.big) mid = '<p class="sub anim2" style="margin-top:12px">Your average this week is 1h 4m a day on '+app+'. Every week, that adds up to <strong>7.5 hours.</strong></p>';
+  if (st.timer) mid = '<div class="ring anim2" style="width:190px;margin-top:4px"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="breakRing" cx="60" cy="60" r="52"/></svg><div class="mid"><div><b id="breakT" style="color:var(--acc)">2:00</b><span>breathe in… and out</span></div></div></div>';
+  if (st.lock) {
+    const lm = S.lockmode;
+    const lockText = {
+      gentle:[app+' is paused.','Wait one minute and you can go back in. But you won’t, will you?'],
+      strict:[app+' is locked for '+hm(S.lockd)+'.','Strict mode. There’s no way round it. That’s the point.'],
+      commit:['No '+app+' until tomorrow morning.','You promised. Back at 07:00. Go and do something good.']
+    }[lm];
+    mid = '<div class="lockcard anim2"><b>🔒 '+lockText[0]+'</b><span class="small" style="color:var(--dim)">'+lockText[1]+'</span></div>' +
+      '<p class="small" style="margin:12px 0 0;font-weight:800">Lock mode (try them):</p><div class="lockmodes"><button data-lm="gentle" class="'+(lm==='gentle'?'sel':'')+'">Gentle<small>Short pause, then it’s up to you</small></button><button data-lm="strict" class="'+(lm==='strict'?'sel':'')+'">Strict<small>Locked for the full lock time</small></button><button data-lm="commit" class="'+(lm==='commit'?'sel':'')+'">Commitment<small>“No '+app+' until tomorrow morning”</small></button></div>';
+  }
+  el.innerHTML =
+    '<div class="top"><span class="logo">NOPE<b>.</b></span><span></span></div>' +
+    '<div class="row" style="margin-top:6px"><div class="dots grow">'+[1,2,3,4,5].map(i => '<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div><span class="small" style="font-weight:800;opacity:.8">'+mins+' min on '+app+'</span></div>' +
+    '<div class="kicker anim">'+st.kicker+' · '+n+' of 5</div>' +
+    '<div class="huge anim '+(n===4?'shake':'')+'">'+st.head+'</div>' +
+    '<p class="msg anim2"><span class="who">'+line.who+'</span>'+line.t+'</p>' +
+    mid +
+    '<div class="pers">'+VOICES.map(([k,l]) => '<button data-voice="'+k+'" class="'+(v===k?'sel':'')+'">'+l+'</button>').join('')+'</div>' +
+    '<div class="spacer"></div>' +
+    '<div class="btns">' +
+      '<button class="btn primary" data-act="out">'+st.btnGo+'</button>' +
+      (st.btnStay ? '<button class="btn ghost" data-act="stay">'+st.btnStay+'</button>' : '') +
+      (st.timer ? '<button class="btn ghost" data-act="speed" id="speedBtn">Speed up the break (demo)</button>' : '') +
+    '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><button class="share" data-act="share">↗ Share this</button><button class="share" data-act="next">'+(n<5?'Next stage ›':'Start again ↺')+'</button></div>';
+  if (st.timer) startBreak();
+}
+let breakTimer = null, breakLeft = 120, breakTotal = 120;
+function startBreak(){
+  stopBreak();
+  breakTotal = breakLeft = (+S.cool) * 60;
+  const ring = $('breakRing'), C = 2*Math.PI*52; ring.style.strokeDasharray = C;
+  const draw = () => {
+    $('breakT').textContent = Math.floor(breakLeft/60) + ':' + String(breakLeft%60).padStart(2,'0');
+    ring.style.strokeDashoffset = C * (1 - breakLeft/breakTotal);
+  };
+  draw();
+  breakTimer = setInterval(() => {
+    breakLeft = Math.max(0, breakLeft - 1); draw();
+    if (!breakLeft) {
+      stopBreak();
+      $('breakT').parentElement.querySelector('span').textContent = 'break done';
+      const sb = $('speedBtn'); sb.textContent = fromFeed ? 'Back to scrolling (if you must)' : 'See the last stage'; sb.dataset.act = 'after';
+    }
+  }, 1000);
+  breakTimer.fast = false;
+}
+function stopBreak(){ clearInterval(breakTimer); breakTimer = null; }
+
+document.addEventListener('click', async e => {
+  const vb = e.target.closest('[data-voice]');
+  if (vb) { stageVoice = vb.dataset.voice; const n = +cur.slice(5); keepBreak(() => drawStage(n, {fromFeed})); return; }
+  const lm = e.target.closest('[data-lm]');
+  if (lm) { S.lockmode = lm.dataset.lm; drawSegs(); drawStage(5, {fromFeed}); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a || !cur || !cur.startsWith('stage')) return;
+  const n = +cur.slice(5), act = a.dataset.act;
+  if (act === 'out') { go('done', {n}); }
+  else if (act === 'stay') { if (fromFeed) { go('feed', {resume:true}); } else go('stage'+(n+1)); }
+  else if (act === 'next') { go(n < 5 ? 'stage'+(n+1) : 'stage1', {fromFeed:false}); }
+  else if (act === 'speed') {
+    clearInterval(breakTimer);
+    breakTimer = setInterval(() => { breakLeft = Math.max(0, breakLeft - 6); const C = 2*Math.PI*52;
+      $('breakT').textContent = Math.floor(breakLeft/60) + ':' + String(breakLeft%60).padStart(2,'0');
+      $('breakRing').style.strokeDashoffset = C * (1 - breakLeft/breakTotal);
+      if (!breakLeft) { stopBreak(); $('breakT').parentElement.querySelector('span').textContent = 'break done'; a.textContent = fromFeed ? 'Back to scrolling (if you must)' : 'See the last stage'; a.dataset.act = 'after'; } }, 50);
+    a.textContent = 'Speeding up…';
+  }
+  else if (act === 'after') { if (fromFeed) go('feed', {resume:true}); else go('stage5'); }
+  else if (act === 'share') {
+    const url = location.href.split('#')[0] + '#stage' + n;
+    const text = 'NOPE. — ' + STAGES[n-1].head.replace(/<[^>]+>/g,'') + ' The app that interrupts mindless scrolling.';
+    try {
+      if (navigator.share) await navigator.share({title:'NOPE.', text, url});
+      else { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied'); }
+    } catch(err) {}
+  }
+});
+// Changing personality on the break screen should not restart the countdown
+function keepBreak(fn){
+  if (cur === 'stage4' && breakTimer) { const l = breakLeft; fn(); breakLeft = l; } else fn();
+}
+
+/* ---------- done screen ---------- */
+function drawDone(opts){
+  const n = opts.n || 1;
+  $('doneMin').textContent = '+' + Math.max(10, 60 - minuteOf(n)) + 'm';
+  $('doneLine').textContent = n >= 4 ? 'It took a while, but you got there. That counts.' : 'That’s one less scroll. Your future self says thanks.';
+  $('ideas').innerHTML = IDEAS.slice().sort(() => Math.random()-.5).slice(0,3).map(i => '<li>'+i+'</li>').join('');
+}
+
+const RENDER = {
+  why: drawWhy, distractions: drawAppGrid, limits: drawSegs, plan: drawPlans, pricing: drawPlans,
+  home: drawHome, apps: drawApps, progress: drawProgress, settings: drawSegs,
+  feed: o => { if (!o.resume) { S.feedMin = 0; postIdx = 0; $('feedTrack').style.transform = ''; } startFeed(); },
+  stage1: o => drawStage(1,o), stage2: o => drawStage(2,o), stage3: o => drawStage(3,o), stage4: o => drawStage(4,o), stage5: o => drawStage(5,o),
+  done: drawDone
+};
+
+window.addEventListener('resize', () => { if ($('feedTrack').children.length) { buildFeed(); } });
+
+/* ---------- start ---------- */
+drawSegs();
+const start = location.hash.slice(1);
+go(RENDER[start] || ['welcome','connect'].includes(start) ? start : 'welcome', {noHist:true});
+})();
+</script>
+</body>
+</html>
