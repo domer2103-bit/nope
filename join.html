@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0b">
-<title>Join NOPE. Less scrolling. More living.</title>
-<meta name="description" content="NOPE. interrupts mindless scrolling. Join the waitlist or become a beta tester.">
-<meta property="og:title" content="NOPE. Less scrolling. More living.">
-<meta property="og:description" content="The app that steps in before the scroll takes over. Get on the list.">
+<title>Join NOPE. Learn to scroll.</title>
+<meta name="description" content="Answer one quick question to unlock TikTok, Instagram and YouTube for 10 minutes. Join the NOPE. waitlist for Android.">
+<meta property="og:title" content="NOPE. Learn to scroll.">
+<meta property="og:description" content="One question = 10 minutes of scrolling. Get on the list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,19 +18,19 @@
   <div class="top"><a class="logo" href="./">NOPE<b>.</b></a><a href="feedback.html">Give feedback</a></div>
 
   <section id="intro">
-    <h1>Your thumb needs a <em>bouncer.</em></h1>
-    <p class="sub">NOPE. steps in when you open TikTok, Instagram and friends on autopilot. A pause, a nudge, a lock if you need it. <strong>Less scrolling. More living.</strong></p>
+    <h1>Every scroll costs a <em>lesson.</em></h1>
+    <p class="sub">Open TikTok, Instagram or YouTube and NOPE. asks you one quick question first. Get it right and the app is yours for 10 minutes. <strong>Learn to scroll.</strong></p>
 
     <ul class="perks">
-      <li><span>⏳</span><div>A short wait before the feed opens. Enough to ask: do I actually want this?</div></li>
-      <li><span>🔒</span><div>Strict and Commitment locks for when willpower clocks off.</div></li>
-      <li><span>📈</span><div>See the time you won back. It adds up fast.</div></li>
+      <li><span>🧠</span><div>One question unlocks 10 minutes. Quizzes, languages and UK driving theory.</div></li>
+      <li><span>❌</span><div>Wrong answer? One more question. No lectures, just another go.</div></li>
+      <li><span>📈</span><div>See what you learned today instead of what you scrolled past.</div></li>
     </ul>
 
     <p class="testmode hide" data-testmode>Test mode: this form isn’t connected yet, so nothing gets saved.</p>
 
     <h2>Get on the <em>list.</em></h2>
-    <p class="sub small">Coming to iPhone and Android. Takes 20 seconds.</p>
+    <p class="sub small">Coming to Android first, iPhone later. Takes 20 seconds.</p>
 
     <form id="join" novalidate>
       <div class="q" id="q-email">
@@ -46,8 +46,8 @@
       <fieldset class="q" id="q-phone">
         <legend>Which phone do you use?</legend>
         <div class="opts two">
-          <label class="opt"><input type="radio" name="phone" value="iPhone">iPhone</label>
           <label class="opt"><input type="radio" name="phone" value="Android">Android</label>
+          <label class="opt"><input type="radio" name="phone" value="iPhone">iPhone</label>
         </div>
       </fieldset>
 
@@ -81,7 +81,7 @@
     <a class="btn ghost" href="demo/" style="margin-top:10px">Try the prototype</a>
   </section>
 
-  <p class="foot"><a href="privacy.html">Privacy</a> · NOPE. Less scrolling. More living.</p>
+  <p class="foot"><a href="privacy.html">Privacy</a> · NOPE. Learn to scroll.</p>
 </main>
 
 <script src="form-config.js"></script>
@@ -92,7 +92,7 @@ NopeForm('join', {
   validate: function (f) {
     var email = f.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { q: document.getElementById('q-email'), msg: 'That email doesn’t look right. Try again?' };
-    if (!f.querySelector('[name=phone]:checked')) return { q: document.getElementById('q-phone'), msg: 'Pick iPhone or Android.' };
+    if (!f.querySelector('[name=phone]:checked')) return { q: document.getElementById('q-phone'), msg: 'Pick Android or iPhone.' };
     if (!f.querySelector('[name=beta]:checked')) return { q: document.getElementById('q-beta'), msg: 'Beta tester, or just the launch email?' };
     if (!f.consent.checked) return { q: document.getElementById('q-consent'), msg: 'Tick the box so we’re allowed to email you.' };
   },
