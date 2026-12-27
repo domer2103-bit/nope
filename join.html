@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<title>Join NOPE. Learn to scroll.</title>
+<meta name="description" content="Answer one quick question to unlock TikTok, Instagram and YouTube for 10 minutes. Join the NOPE. waitlist for Android.">
+<meta property="og:title" content="NOPE. Learn to scroll.">
+<meta property="og:description" content="One question = 10 minutes of scrolling. Get on the list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="forms.css">
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="./">NOPE<b>.</b></a><a href="feedback.html">Give feedback</a></div>
+
+  <section id="intro">
+    <h1>Every scroll costs a <em>lesson.</em></h1>
+    <p class="sub">Open TikTok, Instagram or YouTube and NOPE. asks you one quick question first. Get it right and the app is yours for 10 minutes. <strong>Learn to scroll.</strong></p>
+
+    <ul class="perks">
+      <li><span>🧠</span><div>One question unlocks 10 minutes. Quizzes, languages and UK driving theory.</div></li>
+      <li><span>❌</span><div>Wrong answer? One more question. No lectures, just another go.</div></li>
+      <li><span>📈</span><div>See what you learned today instead of what you scrolled past.</div></li>
+    </ul>
+
+    <p class="testmode hide" data-testmode>Test mode: this form isn’t connected yet, so nothing gets saved.</p>
+
+    <h2>Get on the <em>list.</em></h2>
+    <p class="sub small">Coming to Android first, iPhone later. Takes 20 seconds.</p>
+
+    <form id="join" novalidate>
+      <div class="q" id="q-email">
+        <label class="lab" for="email">Your email</label>
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+      </div>
+
+      <div class="q">
+        <label class="lab" for="name">First name <span class="muted small">(optional)</span></label>
+        <input type="text" id="name" name="name" autocomplete="given-name" maxlength="60" placeholder="So we don’t call you ‘user’">
+      </div>
+
+      <fieldset class="q" id="q-phone">
+        <legend>Which phone do you use?</legend>
+        <div class="opts two">
+          <label class="opt"><input type="radio" name="phone" value="Android">Android</label>
+          <label class="opt"><input type="radio" name="phone" value="iPhone">iPhone</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="q" id="q-beta">
+        <legend>How involved do you want to be?</legend>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="beta" value="Beta tester"><div>Make me a beta tester<small>Try it early, tell us what’s rubbish.</small></div></label>
+          <label class="opt"><input type="radio" name="beta" value="Launch only"><div>Just tell me when it launches<small>One email when it’s out. That’s it.</small></div></label>
+        </div>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <label class="consent" id="q-consent">
+        <input type="checkbox" name="consent" id="consent">
+        <span>I’m happy for NOPE. to email me about the waitlist and beta testing. I can unsubscribe any time. <a href="privacy.html" target="_blank">How we use your details</a></span>
+      </label>
+
+      <p class="err" role="alert"></p>
+      <button class="btn primary" type="submit">Put me on the list</button>
+      <p class="sub small" style="text-align:center;margin-top:12px">No spam. No selling your email. Ever.</p>
+    </form>
+  </section>
+
+  <section id="thanks" class="done hide" tabindex="-1">
+    <div class="big">🙌</div>
+    <h1>You’re <em>in.</em></h1>
+    <p class="sub" id="thanksMsg">We’ll be in touch. Now put the phone down and go do something brilliant.</p>
+    <p class="sub" style="margin-top:22px"><strong>Got two more minutes?</strong> Tell us how you scroll. It shapes what we build.</p>
+    <a class="btn primary" href="feedback.html">Answer a few quick questions</a>
+    <a class="btn ghost" href="demo/" style="margin-top:10px">Try the prototype</a>
+  </section>
+
+  <p class="foot"><a href="privacy.html">Privacy</a> · NOPE. Learn to scroll.</p>
+</main>
+
+<script src="form-config.js"></script>
+<script src="forms.js"></script>
+<script>
+NopeForm('join', {
+  name: 'signup',
+  validate: function (f) {
+    var email = f.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { q: document.getElementById('q-email'), msg: 'That email doesn’t look right. Try again?' };
+    if (!f.querySelector('[name=phone]:checked')) return { q: document.getElementById('q-phone'), msg: 'Pick Android or iPhone.' };
+    if (!f.querySelector('[name=beta]:checked')) return { q: document.getElementById('q-beta'), msg: 'Beta tester, or just the launch email?' };
+    if (!f.consent.checked) return { q: document.getElementById('q-consent'), msg: 'Tick the box so we’re allowed to email you.' };
+  },
+  done: function (d) {
+    document.getElementById('intro').classList.add('hide');
+    var t = document.getElementById('thanks');
+    if (d && d.beta === 'Beta tester') {
+      document.getElementById('thanksMsg').textContent = (d.name ? d.name + ', you’re' : 'You’re') + ' on the beta list. We’ll email you when there’s something to break. Now put the phone down and go do something brilliant.';
+    }
+    t.classList.remove('hide'); window.scrollTo(0, 0); t.focus();
+  }
+});
+</script>
+</body>
+</html>
